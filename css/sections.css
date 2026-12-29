@@ -34,7 +34,7 @@ section {
   line-height: 0.95;
 }
 
-/* ---------- gallery vocabulary, shared by every room ---------- */
+/* ---------- vocabulary shared by every room ---------- */
 .room {
   --gutter: clamp(1.5rem, 7vw, 7rem);
   --edge: max(var(--gutter), (100% - 1320px) / 2); /* content stops at 1320px */
@@ -65,13 +65,7 @@ section {
   font-size: 0.875rem;
   line-height: 1.6;
 }
-.wall-label {
-  font-family: var(--font-hn);
-  font-size: 0.75rem;
-  line-height: 1.6;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
+.wall-label { line-height: 1.6; }
 .room-text { container-type: inline-size; }
 /* sized from its column, so the longest word ("Personality.") always fits */
 .story-title {
@@ -97,7 +91,7 @@ section {
   font-size: 1.25rem;
 }
 
-/* a framed work and the label under it */
+/* the story portrait, its frame and label */
 .exhibit { margin: 0; width: 100%; max-width: 26rem; justify-self: center; }
 .frame {
   padding: clamp(0.5rem, 1.2vw, 0.875rem); /* the mat */
@@ -118,11 +112,8 @@ section {
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
-.wall-label { margin-top: 1.25rem; color: var(--muted); }
-.wall-label .title { color: var(--cream); }
-.wall-label .plate { margin-bottom: 0.5rem; }
-.exhibit .wall-label { font-size: 0.8125rem; letter-spacing: 0; text-transform: none; }
-.exhibit .wall-label .plate { display: inline; color: var(--cream); }
+.exhibit .wall-label { margin-top: 1.25rem; }
+.exhibit .wall-label .plate { color: var(--cream); }
 
 /* ---------- jobs: stacking cards ---------- */
 .room--index { gap: clamp(3rem, 8vh, 5rem); }
@@ -185,23 +176,46 @@ section {
   .job-card:nth-child(3) { --step: 48px; }
 }
 
-/* ---------- gallery: a salon hang ---------- */
-.room--gallery { gap: clamp(3rem, 8vh, 5rem); }
-.hang { display: grid; gap: clamp(3rem, 6vw, 6rem); }
+/* ---------- gallery: an editorial grid ---------- */
+.room--gallery { gap: clamp(2.5rem, 6vh, 4rem); }
+.gallery-title { font-size: clamp(4rem, 24vw, 15rem); }
+.gallery-title b { color: var(--accent); font-weight: inherit; }
+
+.hang {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 2.5rem 1rem;
+}
 .hang > * { min-width: 0; }
-.hang .frame { display: block; padding: clamp(1rem, 2.5vw, 2.25rem); }
+.hang .frame { display: block; padding: 0; border: 0; }
 .hang .frame img,
-.hang .placeholder { aspect-ratio: var(--ratio, 4 / 5); }
-.hang .wall-label,
-.wall-label > span { display: block; }
-.wall-label .to-add { color: var(--muted); }
-.hang > :nth-child(3n+2) { --ratio: 1 / 1; }
-.hang > :nth-child(3n) { --ratio: 3 / 4; }
-.hang > :nth-child(6n+5) { --ratio: 4 / 3; }
+.hang .placeholder { width: 100%; max-width: 480px; aspect-ratio: 345 / 463; }
+
+/* the plate line under each photo */
+.hang .wall-label {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--line);
+}
+.wall-label {
+  color: var(--muted);
+  font-family: Inter, var(--font-hn);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.wall-label .plate { color: var(--accent); }
+.wall-label .title { color: var(--cream); }
+.hang .wall-label .source { flex-basis: 100%; font-size: 0.75rem; }
 
 .plate-btn {
   display: block;
   width: 100%;
+  max-width: 480px;
   padding: 0;
   border: 0;
   background: none;
@@ -212,28 +226,30 @@ section {
 }
 .plate-btn:focus-visible { outline: 2px solid var(--cream); outline-offset: 6px; }
 .clip { display: block; overflow: hidden; }
-.plate-btn img { transition: transform 700ms var(--ease-out); }
+.plate-btn img { display: block; height: auto; object-fit: cover; transition: transform 700ms var(--ease-out); }
 .plate-btn:hover img { transform: scale(1.03); }
-
-/* an empty hang stays compact on a phone */
-@media (max-width: 599.98px) {
-  .hang--empty { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 2rem 1rem; }
+.plate-btn:hover .title,
+.plate-btn:focus-visible .title {
+  text-decoration: underline var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
 }
+
 @media (min-width: 600px) {
-  .hang { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .hang { column-gap: 1.5rem; row-gap: 3.5rem; }
   .hang > :nth-child(even) { margin-top: 4rem; }
 }
 @media (min-width: 900px) {
-  /* twelve columns, two rows of three that each add up to the full wall */
-  .hang { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(2rem, 4.5vw, 5rem); }
+  /* twelve columns; no span over four, so the small originals stay crisp */
+  .hang { grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: 5rem; }
   .hang > :nth-child(n) { margin-top: 0; }
-  .hang > :nth-child(6n+1) { grid-column: span 5; }
-  .hang > :nth-child(6n+2) { grid-column: span 4; margin-top: 7rem; }
-  .hang > :nth-child(6n+3) { grid-column: span 3; margin-top: 2rem; }
-  .hang > :nth-child(6n+4) { grid-column: span 3; margin-top: 3rem; }
-  .hang > :nth-child(6n+5) { grid-column: span 5; }
-  .hang > :nth-child(6n) { grid-column: span 4; margin-top: 5rem; }
-  /* the four empty frames share one wall, keeping the staggered offsets */
+  .hang > :nth-child(6n+1) { grid-column: 1 / span 4; }
+  .hang > :nth-child(6n+2) { grid-column: 6 / span 3; margin-top: 9rem; }
+  .hang > :nth-child(6n+3) { grid-column: 9 / span 4; margin-top: 3rem; }
+  .hang > :nth-child(6n+4) { grid-column: 2 / span 3; }
+  .hang > :nth-child(6n+5) { grid-column: 5 / span 4; margin-top: 7rem; }
+  .hang > :nth-child(6n) { grid-column: 10 / span 3; margin-top: 2rem; }
+  /* the four empty frames share one row, keeping the staggered offsets */
   .hang--empty > :nth-child(n) { grid-column: span 3; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -345,7 +361,7 @@ section {
     calc(1.25rem + env(safe-area-inset-bottom, 0px))
     max(1rem, env(safe-area-inset-left, 0px));
   overscroll-behavior: contain;
-  background: var(--ink);
+  background: var(--ground);
   color: var(--cream);
 }
 .lightbox[hidden] { display: none; }
@@ -372,7 +388,5 @@ section {
   align-items: center;
   gap: 0.75rem;
 }
-.lightbox .wall-label { margin: 0; text-align: center; color: rgba(239, 238, 233, 0.75); }
-.lightbox .wall-label .title { color: var(--cream); }
-.lightbox .wall-label .to-add { color: rgba(239, 238, 233, 0.55); }
-.lightbox .wall-label .plate { margin-bottom: 0.25rem; }
+.lightbox .wall-label { margin: 0; text-align: center; }
+.lightbox .wall-label > span { display: block; }

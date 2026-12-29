@@ -104,14 +104,13 @@
     return photos[i].alt || photos[i].caption || 'Photograph, ' + plate(i);
   }
 
-  // Wall label built only from the photo's own fields; a gap says so.
+  // Label built only from the photo's own fields; a missing one is left out.
   function fillLabel(node, photo, i) {
     node.textContent = '';
     node.appendChild(el('span', 'plate', plate(i)));
-    [['title', photo.caption, 'Caption to come'],
-     ['meta', photo.place, 'Place to come'],
-     ['meta', photo.year, 'Year to confirm']].forEach(function (f) {
-      node.appendChild(el('span', f[1] ? f[0] : f[0] + ' to-add', String(f[1] || f[2])));
+    [['title', photo.caption], ['meta', photo.place], ['meta', photo.year],
+     ['source', photo.source]].forEach(function (f) {
+      if (f[1]) node.appendChild(el('span', f[0], String(f[1])));
     });
   }
 

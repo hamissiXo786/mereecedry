@@ -10,6 +10,23 @@ const photos = [1, 2, 3].map((n) => ({
   year: `Year ${n}`,
 }));
 
+// her photos, in order, as [alt, caption]
+const hers = [
+  ['Mereece holding a microphone at an event, in a black and white floral dress', 'At the mic'],
+  ['Mereece speaking into a studio microphone at a radio desk', 'In the studio'],
+  ['Mereece interviewing a performer with a handheld microphone', 'Interview'],
+  ['Mereece at a studio desk with a microphone', 'Studio session'],
+  ['Mereece speaking to a room in front of framed artworks', 'Speaking'],
+  ['Mereece with a woman holding a framed certificate', 'Event'],
+  ['Mereece posing at a media wall', 'Media wall'],
+  ['Portrait of Mereece laughing, in an orange top', 'Portrait'],
+  ['Mereece in profile, in a rust orange dress', 'Profile'],
+  ['Mereece smiling through green leaves', 'Through the leaves'],
+  ['Portrait of Mereece with her eyes closed', 'Stillness'],
+  ['Mereece in a pink dress under a pink arch at an outdoor event', 'Pink arch'],
+];
+const file = (i) => `assets/gallery/${String(i + 1).padStart(2, '0')}.webp`;
+
 const inject = (page, list = photos) =>
   page.evaluate((p) => renderGallery(p, document.querySelector('#gallery .hang')), list);
 
@@ -29,6 +46,7 @@ module.exports = [
   {
     name: 'placeholders are not clickable',
     run: async (page) => {
+      await inject(page, []);
       const items = page.locator('#gallery .frame .placeholder');
       assert.strictEqual(await items.count(), 4);
       assert.deepStrictEqual(await page.locator('#gallery .wall-label').allTextContents(),
@@ -44,6 +62,7 @@ module.exports = [
   {
     name: 'empty hang leaves no frame alone on its last row',
     run: async (page) => {
+      await inject(page, []);
       for (const width of [1440, 900, 700]) {
         await page.setViewportSize({ width, height: 900 });
         // offsetTop ignores the reveal transform
@@ -66,15 +85,66 @@ module.exports = [
     },
   },
   {
+    name: 'gallery shows her photos',
+    run: async (page) => {
+      const buttons = page.locator('#gallery button.plate-btn');
+      assert.strictEqual(await buttons.count(), 12);
+      assert.strictEqual(await page.locator('#gallery .placeholder').count(), 0);
+      const imgs = await page.$$eval('#gallery .plate-btn img',
+        (els) => els.map((el) => [el.getAttribute('src'), el.alt]));
+      assert.deepStrictEqual(imgs, hers.map(([alt], i) => [file(i), alt]));
+      for (let i = 0; i < 12; i++) {
+        await buttons.nth(i).scrollIntoViewIfNeeded();
+        await buttons.nth(i).locator('img').evaluate((el) => el.decode());
+      }
+    },
+  },
+  {
+    name: 'real labels omit unknowns',
+    run: async (page) => {
+      const labels = await page.$$eval('#gallery .plate-btn .wall-label',
+        (els) => els.map((el) => [...el.children].map((c) => c.textContent)));
+      assert.deepStrictEqual(labels, hers.map(([, caption], i) =>
+        [`Plate ${String(i + 2).padStart(2, '0')}`, caption, 'Instagram, @me_reecedry']));
+      await plateBtn(page, 0).click();
+      const open = await page.textContent('#lightbox .wall-label');
+      assert(!/to (come|confirm|add)/i.test(open), open);
+      assert(open.includes('Instagram, @me_reecedry'), open);
+    },
+  },
+  {
     name: 'gallery labels invent nothing for missing fields',
     run: async (page) => {
       await inject(page, [{ src: 'assets/bg.webp' }]);
       const label = page.locator('#gallery .plate-btn .wall-label');
-      assert.deepStrictEqual(await label.locator('span').allTextContents(),
-        ['Plate 02', 'Caption to come', 'Place to come', 'Year to confirm']);
-      assert.strictEqual(await label.locator('.to-add').count(), 3);
-      await plateBtn(page, 0).click();
-      assert.strictEqual(await caption(page), 'Caption to come');
+      assert.deepStrictEqual(await label.locator('span').allTextContents(), ['Plate 02']);
+    },
+  },
+  {
+    name: 'photo size cap',
+    run: async (page) => {
+      for (const width of [2560, 1440, 1100, 900, 899, 600, 599]) {
+        await page.setViewportSize({ width, height: 900 });
+        const widths = await page.$$eval('#gallery img', (els) => els.map((el) => el.offsetWidth));
+        assert.strictEqual(widths.length, 12);
+        assert(widths.every((w) => w > 0 && w <= (width === 1440 ? 420 : 480)), `at ${width}: ${widths}`);
+      }
+    },
+  },
+  {
+    name: 'her photos open from the keyboard and wrap',
+    run: async (page) => {
+      await plateBtn(page, 0).focus();
+      await page.keyboard.press('Enter');
+      assert.strictEqual(await caption(page), 'At the mic');
+      assert.strictEqual(await active(page), 'Close viewer');
+      await page.keyboard.press('ArrowLeft');
+      assert.strictEqual(await caption(page), 'Pink arch');
+      await page.keyboard.press('ArrowRight');
+      assert.strictEqual(await caption(page), 'At the mic');
+      await page.keyboard.press('Escape');
+      assert(await hidden(page), 'still open');
+      assert(await plateBtn(page, 0).evaluate((el) => el === document.activeElement), 'focus not returned');
     },
   },
   {
@@ -164,18 +234,20 @@ module.exports = [
     run: async (page) => {
       for (const list of [[], photos]) {
         await inject(page, list);
-        const boxes = await page.$$eval('#gallery .frame', (els) =>
-          els.map((el) => el.getBoundingClientRect().toJSON()));
+        // offsets ignore the reveal transform
+        const boxes = await page.$$eval('#gallery .frame', (els) => els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, top: el.offsetTop + el.parentNode.offsetTop,
+            bottom: el.offsetTop + el.parentNode.offsetTop + el.offsetHeight };
+        }));
         assert(boxes.every((b) => b.left >= 16 && b.right <= 374), 'frame inside the gutter');
-        if (list.length) {
-          assert(boxes.every((b, i) => !i || b.top > boxes[i - 1].bottom), 'photos not in a single column');
-        } else {
-          for (const [a, b] of [[0, 1], [2, 3]]) {
-            assert(boxes[a].top === boxes[b].top && boxes[b].left > boxes[a].right,
-              'placeholders not hung 2-up');
-          }
-          assert(boxes[2].top > Math.max(boxes[0].bottom, boxes[1].bottom), 'second pair overlaps the first');
+        for (const [a, b] of list.length ? [[0, 1]] : [[0, 1], [2, 3]]) {
+          assert(boxes[a].top === boxes[b].top && boxes[b].left - boxes[a].right >= 16,
+            'frames not hung 2-up');
         }
+        assert(boxes[2].top > Math.max(boxes[0].bottom, boxes[1].bottom), 'second row overlaps the first');
+        const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+        assert(scroll <= 390, `scrollWidth ${scroll}`);
       }
     },
   },
@@ -187,6 +259,9 @@ module.exports = [
       await page.waitForTimeout(900);
       const t = await page.$eval('#gallery .plate-btn img', (el) => getComputedStyle(el).transform);
       assert.strictEqual(t, 'matrix(1.03, 0, 0, 1.03, 0, 0)');
+      const [line, colour] = await page.$eval('#gallery .plate-btn .title', (el) =>
+        [getComputedStyle(el).textDecorationLine, getComputedStyle(el).textDecorationColor]);
+      assert.deepStrictEqual([line, colour], ['underline', 'rgb(238, 122, 58)']);
     },
   },
   {

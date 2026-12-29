@@ -128,7 +128,7 @@ module.exports = [
   {
     name: 'reveal covers rendered gallery items and anything in view',
     run: async (page) => {
-      assert.strictEqual(await page.locator('#gallery .hang > .reveal').count(), 4);
+      assert.strictEqual(await page.locator('#gallery .hang > .reveal').count(), 12);
       // put the hang's top 60px above the viewport bottom, then render a fresh
       // item there: its first observer report is of a sliver under 15%
       await page.$eval('#gallery .hang', (el) => window.scrollTo({

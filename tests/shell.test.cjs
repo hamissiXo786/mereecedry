@@ -3,12 +3,6 @@ const assert = require('assert');
 const phone = { width: 390, height: 844 };
 const INSTAGRAM = 'https://www.instagram.com/me_reecedry/';
 
-const barColour = (page) =>
-  page.$eval('#burger .bars i', (el) => getComputedStyle(el).backgroundColor);
-
-const fill = (page) =>
-  page.$eval('#burger', (el) => getComputedStyle(el).backgroundColor);
-
 module.exports = [
   {
     name: 'page scrolls past hero',
@@ -32,6 +26,7 @@ module.exports = [
         viewport: !!document.querySelector('meta[name="viewport"]'),
         h1: [...document.querySelectorAll('h1')].map((h) => h.textContent),
         labels: [...document.querySelectorAll('.room-label')].map((l) => l.tagName),
+        headings: [...document.querySelectorAll('section h2')].map((h) => h.closest('section').id),
         hero: document.querySelector('.hero').getBoundingClientRect().height,
         inner: innerHeight,
         overflow: document.documentElement.scrollWidth - innerWidth,
@@ -40,7 +35,8 @@ module.exports = [
       assert.strictEqual(m.lang, 'en');
       assert(m.viewport, 'no viewport meta');
       assert.deepStrictEqual(m.h1, ['Mereece Dry']);
-      assert.deepStrictEqual(m.labels, ['H2', 'H2', 'H2', 'H2']);
+      assert(m.labels.length >= 4 && m.labels.every((t) => t === 'P'), `labels ${m.labels}`);
+      assert.deepStrictEqual(m.headings, ['story', 'jobs', 'gallery', 'message']);
       assert.strictEqual(m.hero, m.inner);
       assert(m.overflow <= 0, `overflows by ${m.overflow}px`);
     },
@@ -83,44 +79,6 @@ module.exports = [
       assert(!all.includes('Marcus'), 'Marcus still present');
       assert(!all.includes('The Office'), 'The Office still present');
       assert.strictEqual((await page.textContent('.cluster > div')).trim(), '2026');
-    },
-  },
-  {
-    name: 'burger gets a dark fill past the hero',
-    viewport: phone,
-    run: async (page) => {
-      const past = () => page.$eval('#burger', (el) => el.classList.contains('past-hero'));
-      assert.strictEqual(await fill(page), 'rgba(0, 0, 0, 0)');
-      await page.$eval('#story', (el) => el.scrollIntoView());
-      await page.waitForTimeout(900);
-      assert(await past(), 'no past-hero over #story');
-      assert.strictEqual(await fill(page), 'rgb(18, 17, 16)');
-      assert.strictEqual(await barColour(page), 'rgb(239, 238, 233)', 'bars not cream');
-      // the drawer panel is dark already, so the open button needs no fill
-      await page.click('#burger');
-      await page.waitForTimeout(700);
-      assert.strictEqual(await fill(page), 'rgba(0, 0, 0, 0)');
-      assert.strictEqual(await barColour(page), 'rgb(239, 238, 233)', 'open bars not cream');
-      await page.click('#burger');
-      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-      await page.waitForTimeout(500);
-      assert(!(await past()), 'past-hero left on over the hero');
-    },
-  },
-  {
-    name: 'burger fills as soon as the rooms reach it',
-    viewport: phone,
-    run: async (page) => {
-      // leave the given number of hero pixels at the top of the screen
-      const heroLeft = async (px) => {
-        await page.$eval('#hero', (el, left) =>
-          scrollTo({ top: el.offsetHeight - left, behavior: 'instant' }), px);
-        await page.waitForTimeout(800);
-        return page.$eval('#burger', (el) => el.classList.contains('past-hero'));
-      };
-      assert(!(await heroLeft(70)), 'filled while the rooms are still below the button');
-      assert(await heroLeft(30), 'no fill with the rooms behind the bars');
-      assert(!(await heroLeft(70)), 'fill not undone on the way back');
     },
   },
   {

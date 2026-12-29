@@ -1,1 +1,112 @@
-/* jobs */
+/* Jobs: a radio dial tuned by scrolling. Each job is a full-screen station. */
+.jobs { --room: var(--sky); --dial: 5rem; }
+.station--radio { --room: var(--sky); color: var(--ground); }
+.station--tv { --room: var(--cream); color: var(--ground); }
+.station--mc { --room: var(--magenta); color: var(--cream); }
+
+/* Label, title, then one tall row that the photo and the text share. --fs is the
+   fitted title size; without JS it is unset and nothing overlaps. */
+.station {
+  position: relative; display: grid; box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(22rem, 1fr);
+  min-height: 100vh; min-height: 100svh;
+  padding: calc(var(--bar) + 0.5rem) var(--gutter) 1.5rem;
+  background: var(--room);
+}
+.station .room-label { grid-row: 1; margin-bottom: 0.5rem; }
+
+.station-title {
+  grid-row: 2; margin: 0 calc(1.25vw - var(--gutter)); text-align: center;
+  white-space: nowrap; line-height: 0.82; transform-origin: 50% 0;
+}
+.station--radio .station-title { font-size: 31vw; }
+.station--tv .station-title { font-size: 16.5vw; }
+.station--mc .station-title { font-size: 38vw; }
+.station-title small {
+  display: block; font-size: clamp(1.25rem, 5vw, 4.5rem); line-height: 1.2;
+  letter-spacing: -0.02em; font-stretch: 100%;
+}
+.station-title small .l { font-stretch: 100%; }
+/* split by MD.swell: letters stay spread from edge to edge whatever their width */
+.station-title > .word { display: flex; justify-content: space-between; }
+.station-title.is-measuring { width: max-content; letter-spacing: -0.035em !important; }
+.station-title.is-measuring, .station-title.is-measuring > .word .l { font-stretch: calc(var(--fit) * 1%); }
+.station-title.is-measuring small { display: none; }
+
+/* placed against the lower row, and reaching up over the title */
+.station-photo {
+  grid-area: 3 / 1 / 4 / 2; position: absolute; bottom: 0; left: var(--left, 0); right: 0; margin: 0 auto;
+  height: calc(100% + var(--fs, 0px) * var(--over, 0.5)); max-height: 35.4rem;
+  width: auto; max-width: min(420px, 100%); aspect-ratio: 345 / 465; object-fit: cover;
+  rotate: var(--tilt);
+}
+.station--radio .station-photo { --tilt: -3deg; --left: 30%; --over: 0.4; }
+.station--tv .station-photo { --tilt: 2deg; --left: 30%; --over: 0.22; }
+.station--mc .station-photo { --tilt: -2deg; --left: 8%; --over: 0.75; }
+
+.station-text { grid-area: 3 / 1; align-self: end; justify-self: start; position: relative; max-width: 17rem; }
+.station-role { margin: 0 0 0.35rem; font: 700 1.75rem/1.1 Archivo, var(--font-hn); }
+.station-work { margin: 0; font: 500 1.25rem/1.35 Inter, var(--font-hn); }
+@media (min-width: 1100px) and (min-height: 700px) {
+  .station-text { max-width: 26rem; }
+  .station-role { font-size: 2.75rem; }
+  .station-work { font-size: 1.5rem; }
+}
+
+/* Upright screens: photo in the middle, text in its own row underneath. */
+@media (max-aspect-ratio: 1/1) {
+  .station { grid-template-rows: auto auto minmax(22rem, 1fr) auto; }
+  .station.station .station-photo { --left: 0px; --over: 0.12; }
+  .station.station--mc .station-photo { --over: 0.3; }
+  .station-text { grid-area: 4 / 1; max-width: 24rem; margin-top: 1.25rem; }
+  .station-role { font-size: 1.75rem; }
+}
+
+/* ---------- the dial ---------- */
+.dial {
+  position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr);
+  align-content: end; height: var(--dial); background: var(--ground); color: var(--cream);
+}
+.dial a {
+  display: flex; align-items: center; justify-content: center; min-height: 2.75rem;
+  color: var(--cream); font: 600 1.125rem/1.2 Archivo, var(--font-hn); white-space: nowrap;
+}
+.dial a[aria-current="true"] { color: var(--orange); font-weight: 850; }
+.dial a:focus-visible { outline-offset: -4px; }
+.dial-ticks {
+  position: absolute; top: 0; left: 0; right: 0; height: 2rem;
+  display: flex; justify-content: space-between; align-items: flex-start; overflow: hidden;
+}
+.dial-ticks i { width: 2px; height: 0.75rem; background: var(--muted); }
+.dial-ticks i:nth-child(5n + 1) { height: 1.5rem; background: var(--cream); }
+.dial-needle {
+  display: none; position: absolute; top: -0.75rem; left: 0; width: 6px; height: 3.1rem;
+  margin-left: -3px; background: var(--orange);
+}
+
+/* Sticky only where the script can aim the dial links and there is height for it. */
+@media screen and (min-height: 560px) {
+  .js-motion .station {
+    position: sticky; top: 0; height: 100vh; height: 100svh;
+    padding-bottom: calc(var(--dial) + 1.25rem);
+    grid-template-rows: auto auto minmax(min-content, 1fr);
+  }
+  /* a pause on each station before the next one rises */
+  .js-motion .station:not(.station--mc) { margin-bottom: 35vh; margin-bottom: 35svh; }
+  .js-motion .dial { position: sticky; bottom: 0; margin-top: calc(35vh - var(--dial)); margin-top: calc(35svh - var(--dial)); }
+  .js-motion .dial-needle { display: block; }
+}
+@media screen and (min-height: 560px) and (max-aspect-ratio: 1/1) {
+  .js-motion .station { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+}
+/* once the titles are fitted the photo can reach over them, so the row needs no floor */
+@media (min-height: 560px) and (min-aspect-ratio: 1001/1000) {
+  .is-fitted .station { grid-template-rows: auto auto minmax(min-content, 1fr); }
+}
+/* short screens stack plainly, so a station may be taller than the screen */
+@media (max-height: 559px) {
+  .station { grid-template-rows: auto auto minmax(22rem, 1fr); }
+}
+@media (max-height: 559px) and (max-aspect-ratio: 1/1) {
+  .station { grid-template-rows: auto auto minmax(16rem, 1fr) auto; }
+}

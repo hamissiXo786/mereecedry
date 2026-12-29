@@ -1,1 +1,46 @@
-/* topbar */
+/* Top bar: appears once the hero has gone, so booking is one tap away from every room. */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 39;
+  display: flex; align-items: stretch;
+  height: calc(var(--bar) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  background: var(--ground); color: var(--cream);
+  font: 500 1rem/1 Inter, var(--font-hn);
+  /* hidden, not just off screen: its links must not take focus */
+  visibility: hidden; translate: 0 -100%;
+}
+.topbar.is-shown { visibility: visible; translate: 0 0; }
+.js-motion .topbar { transition: translate .4s var(--out), visibility 0s .4s; }
+.js-motion .topbar.is-shown { transition: translate .4s var(--out), visibility 0s; }
+
+.topbar a { display: flex; align-items: center; white-space: nowrap; color: var(--cream); }
+.topbar a:focus-visible { outline-offset: -6px; }
+.topbar .topbar-name {
+  padding: 0 var(--gutter); margin-right: auto;
+  font: 850 1.25rem/1 Archivo, var(--font-hn); font-stretch: 100%; letter-spacing: -0.02em;
+}
+.topbar ul { display: flex; margin: 0 1rem 0 0; }
+.topbar li { display: flex; }
+.topbar li a { padding: 0 1rem; }
+.topbar li a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.topbar li a[aria-current="true"] { color: var(--orange); font-weight: 600; }
+.topbar .topbar-book {
+  padding: 0 var(--gutter); background: var(--orange); color: var(--ground);
+  font: 850 1.125rem/1 Archivo, var(--font-hn);
+}
+.topbar .topbar-book:hover { background: var(--cream); }
+
+@media (max-width: 639px) {
+  .topbar ul { display: none; }
+  .topbar .topbar-name { padding: 0 .5rem 0 1rem; font-size: 1.0625rem; }
+  /* room for the burger, which sits over this end */
+  .topbar .topbar-book { padding: 0 .75rem; margin-right: 4rem; font-size: 1rem; }
+  /* centre the burger in the bar once the bar is there */
+  .burger.in-bar { translate: 0 calc((var(--bar) - 2.5rem) / 2 - 1.125rem); }
+  .js-motion .burger { transition: translate .4s var(--out); }
+}
+
+@media (max-width: 359px) {
+  .topbar .topbar-name { padding: 0 .25rem 0 .75rem; font-size: .9375rem; }
+  .topbar .topbar-book { padding: 0 .5rem; margin-right: 3.75rem; font-size: .875rem; }
+}

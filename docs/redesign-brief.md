@@ -66,7 +66,7 @@ Photos enter by a clip-path wipe from the bottom, staggered by column. On hover 
 opacity, it scales 1.04 inside its frame, and its caption appears on a solid orange tag at the photo's bottom left. On touch screens captions are always shown as plain text under the photo.
 Column drift must never uncover a gap or overlap the next room. The columns' bottoms should end ragged but contained.
 Lightbox: keep the old behaviour exactly (Esc, wrapping arrows, Tab kept inside, focus return, scroll lock,
-modified arrows left alone, live caption). Old code: /tmp/claude-0/s/227036613976/scratchpad/old/sections.js and sections.css. New look:
+modified arrows left alone, live caption). New look:
 full-screen in ground, photo up to 480px wide, caption in Archivo, count such as "4 of 14". Moving between photos slides in the direction travelled. Above menus (z-index over 50). Keep `window.renderGallery/openLightbox/closeLightbox`.
 
 ### Message (`css/message.css`, `js/message.js`) and top bar (`css/topbar.css`, `js/topbar.js`), `--room: var(--pink)`, ink text
@@ -75,8 +75,7 @@ stands on the bottom edge at the right (about 48vw on desktop, full-bleed at the
 printed over its edge without covering her face, and she bounces a little (scale from the bottom, max 1.03) with
 `MD.level` and a slow idle sway. `.cta` is one huge solid ink bar with cream Archivo text (1.5rem or more, 4.5rem high,
 square corners, no arrow); on hover it fills with a row of level-meter bars in orange rising behind the text (aria-hidden, built in JS).
-Handle under it in bold. `.email` is filled from `MD_CONTENT.email` with a Copy button (old code in /tmp/claude-0/s/227036613976/scratchpad/old/sections.js,
-`renderContact`), and stays hidden while empty. Closing line at the very bottom.
+Handle under it in bold. `.email` is filled from `MD_CONTENT.email` with a Copy button, and stays hidden while empty. Closing line at the very bottom.
 Top bar: fixed, `--bar` high, z-index 39, slides in once the hero has left the screen and out again over the hero.
 Ground background, cream text, the current section's link in orange with `aria-current="true"`; `.topbar-book` is a solid
 orange block, full bar height, ink text. While hidden it must not be focusable (`visibility: hidden`). On phones

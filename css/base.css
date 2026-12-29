@@ -43,6 +43,8 @@ section { background: var(--room); }
   transform: scaleY(0); transform-origin: 50% 100%; will-change: transform;
 }
 
+.levels i:last-child { margin-right: 0; } /* or the page is half a pixel too wide */
+
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .motion-paused .marquee { animation-play-state: paused; }
 

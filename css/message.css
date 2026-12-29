@@ -1,1 +1,111 @@
-/* message */
+/* Message: the closing poster. Her laugh stands on the bottom edge, the invitation beside it. */
+.message {
+  --room: var(--pink);
+  --strip: 2.75rem;    /* the closing line she stands on */
+  --size: min(14.6vw, 24vh);
+  display: flex; flex-direction: column;
+  min-height: 100vh; min-height: 100svh;
+  padding-bottom: var(--strip);
+  overflow-x: clip;    /* she bleeds off the side; the meter above must stay */
+  color: var(--ground);
+}
+.message p { margin: 0; }
+
+.message-text {
+  position: relative; z-index: 1;
+  flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: calc(var(--bar) + .75rem) var(--gutter) .75rem;
+  pointer-events: none; /* the column is wider than what is in it */
+}
+.message-text > * { pointer-events: auto; }
+.message .room-label { margin-bottom: clamp(.75rem, 2.5vh, 1.5rem); }
+.message-title {
+  --w: 80;
+  width: min-content;  /* one word to a line, with or without JS */
+  margin-left: -0.04em;
+  font-size: var(--size);
+  /* knocked out of the halftone where the letters cross her hair */
+  -webkit-text-stroke: .05em var(--room); paint-order: stroke fill;
+}
+.message-sub { margin-top: clamp(.75rem, 2.5vh, 1.5rem) !important; font: 600 1.25rem/1.35 Inter, var(--font-hn); }
+
+/* the one thing to do */
+.cta {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  width: min(100%, 42vw); min-width: min(100%, 30rem);
+  min-height: clamp(4.5rem, 11.5vh, 6.5rem); padding: .75rem 1rem;
+  margin-top: clamp(1rem, 3vh, 2rem);
+  background: var(--ground); color: var(--cream);
+  font: 850 clamp(1.5rem, 2.4vw, 2.25rem)/1.1 Archivo, var(--font-hn); letter-spacing: -0.02em;
+}
+.message .cta:focus-visible { outline-color: var(--ground); }
+.cta-text { position: relative; }
+/* level meter that fills the bar; every bar clears the words, so ink on orange reads */
+.cta-levels { position: absolute; inset: 0; z-index: -1; display: flex; }
+/* no gaps: ink slits through ink words would break them up */
+.cta-levels i { flex: 1; margin-right: -0.5px; background: var(--orange); transform: scaleY(0); transform-origin: 50% 100%; }
+.cta:hover, .cta:focus-visible { color: var(--ground); }
+.cta:hover i, .cta:focus-visible i { transform: scaleY(var(--peak)); }
+.js-motion .cta { transition: color .2s linear; }
+.js-motion .cta i { transition: transform .35s var(--out) var(--delay); }
+.js-motion .cta:hover i, .js-motion .cta:focus-visible i { animation: cta-talk .42s ease-in-out .5s infinite alternate; animation-delay: calc(.4s + var(--delay)); }
+.motion-paused .cta i { animation-play-state: paused !important; }
+@keyframes cta-talk { to { transform: scaleY(calc(var(--peak) - .1)); } }
+
+.handle { margin-top: 1rem !important; font: 850 clamp(1.5rem, 2.2vw, 2rem)/1.2 Archivo, var(--font-hn); }
+.email { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; max-width: 100%; margin-top: .75rem !important; }
+.email[hidden] { display: none; }
+.email .address { min-width: 0; overflow-wrap: anywhere; font: 600 1.125rem/1.4 Inter, var(--font-hn); }
+.email .copy {
+  min-width: 5.5rem; min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 0; cursor: pointer;
+  background: var(--ground); color: var(--cream); font: 600 1rem/1 Inter, var(--font-hn);
+}
+.based { margin-top: .5rem !important; font: 500 1rem/1.4 Inter, var(--font-hn); }
+
+.message-art { position: absolute; right: -2vw; bottom: var(--strip); }
+.message-art img {
+  display: block; height: auto;
+  /* as large as fits under the top bar */
+  width: min(58vw, (100vh - var(--bar) - var(--strip)) * 1.143);
+  width: min(58vw, (100svh - var(--bar) - var(--strip)) * 1.143);
+  transform-origin: 50% 100%;
+}
+.message .closing {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  height: var(--strip); padding: 0 var(--gutter);
+  display: flex; align-items: center;
+  background: var(--ground); color: var(--cream); font: 500 .875rem/1 Inter, var(--font-hn);
+}
+
+/* Squarish screens: smaller words, so the widest swell still stops short of her cheek. */
+@media (max-aspect-ratio: 3/2) { .message { --size: 13vw; } }
+
+/* Tall screens: the words first, then her, edge to edge. */
+@media (max-width: 899px), (max-aspect-ratio: 1/1) {
+  .message { --size: 21.5vw; }
+  .message-text { flex: none; justify-content: flex-start; padding-bottom: .5rem; }
+  .message .room-label { margin-bottom: .75rem; }
+  .message-sub { margin-top: .75rem !important; font-size: 1.125rem; }
+  .cta { width: 100%; min-width: 0; max-width: 34rem; min-height: 4.75rem; margin-top: .875rem; }
+  .handle { margin-top: .625rem !important; }
+  .based { margin-top: .125rem !important; }
+  /* she takes whatever height is left, and never less than a good size */
+  .message-art { position: relative; right: auto; bottom: auto; flex: 1 0 auto; min-height: min(86vw, 50svh); }
+  .message-art img { position: absolute; bottom: 0; right: -4vw; width: auto; height: 100%; max-width: 112vw; object-fit: contain; object-position: 100% 100%; }
+}
+
+/* Room to spare beside the address: her hair may rise past it. */
+@media (min-width: 600px) and (max-width: 899px), (min-width: 900px) and (max-aspect-ratio: 1/1) {
+  .message { --size: min(18vw, 9.5rem); }
+  .message-art { margin-top: -5.5rem; pointer-events: none; }
+}
+
+@media (max-width: 360px) {
+  .cta { padding: .5rem; font-stretch: 72%; }
+}
+
+@media print {
+  .message { min-height: 0; }
+  .cta-levels { display: none; }
+}

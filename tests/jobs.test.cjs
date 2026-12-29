@@ -45,7 +45,7 @@ module.exports = [
     name: 'jobs radio credit',
     run: async (page) => {
       const row = cards(page).nth(0).locator('.credit');
-      const expected = { role: 'Presenter', work: 'Durban Youth Radio', place: 'Durban', year: 'To confirm' };
+      const expected = { role: 'Presenter', work: 'Durban Youth Radio', place: 'Durban', year: 'Year to confirm' };
       for (const [cls, value] of Object.entries(expected)) {
         assert.strictEqual(await text(row, '.' + cls), value, cls);
       }
@@ -61,9 +61,19 @@ module.exports = [
         for (const [cls, value] of Object.entries(expected)) {
           assert.strictEqual(await text(slot, '.' + cls), value, cls);
         }
-        const border = await slot.locator('.role').evaluate((el) => getComputedStyle(el).borderTopStyle);
-        assert.strictEqual(border, 'dashed', 'slot does not read as a slot');
       }
+    },
+  },
+  {
+    name: 'jobs slots are quiet text of one weight',
+    run: async (page) => {
+      const spans = await page.$$eval('#jobs .credit--slot span, #jobs .credit .pending', (els) => els.map((el) => {
+        const s = getComputedStyle(el);
+        return [s.borderTopStyle, s.borderBottomStyle, s.paddingTop, s.paddingLeft, s.fontStyle,
+          s.fontWeight, s.fontFamily.split(',')[0]].join(' ');
+      }));
+      assert.strictEqual(spans.length, 9);
+      assert.deepStrictEqual([...new Set(spans)], ['none none 0px 0px italic 400 "Instrument Serif"']);
     },
   },
   {
@@ -111,16 +121,42 @@ module.exports = [
       at.forEach((y, i) => assert(Math.abs(y - tops[i]) <= 2, `card ${i} at ${y}, wants ${tops[i]}`));
     },
   },
+  {
+    name: 'jobs stuck cards fit a 1280x720 screen',
+    viewport: { width: 1280, height: 720 },
+    run: async (page) => {
+      await page.evaluate(() => document.fonts.ready);
+      assert.deepStrictEqual(await positions(page), ['sticky', 'sticky', 'sticky']);
+      for (let i = 0; i < 3; i++) {
+        // scroll until card i has reached its sticky top
+        await page.evaluate((n) => {
+          const stack = document.querySelector('#jobs .job-stack');
+          const gap = parseFloat(getComputedStyle(stack).rowGap);
+          let y = stack.getBoundingClientRect().top + scrollY;
+          [...stack.children].slice(0, n).forEach((c) => {
+            y += c.offsetHeight + parseFloat(getComputedStyle(c).marginBottom) + gap;
+          });
+          scrollTo({ top: y - parseFloat(getComputedStyle(stack.children[n]).top) + 1, behavior: 'instant' });
+        }, i);
+        const m = await cards(page).nth(i).evaluate((el) => ({
+          at: el.getBoundingClientRect().top,
+          top: parseFloat(getComputedStyle(el).top),
+          height: el.getBoundingClientRect().height,
+          screen: innerHeight,
+        }));
+        assert(Math.abs(m.at - m.top) <= 2, `card ${i} not stuck: at ${m.at}, wants ${m.top}`);
+        assert(m.top + m.height <= m.screen, `card ${i}: ${m.top} + ${m.height} > ${m.screen}`);
+      }
+    },
+  },
   ...[phone, { width: 1024, height: 600 }].map((viewport) => ({
     name: `jobs content reachable at ${viewport.width}x${viewport.height}`,
     viewport,
     run: async (page) => {
       for (const card of await cards(page).all()) {
         const m = await card.evaluate((el) => {
-          el.scrollIntoView({ block: 'end', behavior: 'instant' });
-          return { position: getComputedStyle(el).position, bottom: el.getBoundingClientRect().bottom };
+          return { position: getComputedStyle(el).position };
         });
-        assert(m.position !== 'sticky' || m.bottom <= viewport.height + 1, `bottom ${m.bottom}`);
         assert.strictEqual(m.position, 'static');
       }
     },

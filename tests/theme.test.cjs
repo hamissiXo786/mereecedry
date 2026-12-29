@@ -59,6 +59,15 @@ module.exports = [
     },
   },
   {
+    name: 'story chip photo is not repeated from a card',
+    run: async (page) => {
+      const chip = page.locator('#story .story-title img.chip');
+      assert.strictEqual(await chip.getAttribute('src', { timeout: 1000 }), 'assets/gallery/04.webp');
+      assert.strictEqual(await chip.getAttribute('alt'), '');
+      assert.strictEqual(await page.locator('#jobs img[src="assets/gallery/04.webp"]').count(), 0);
+    },
+  },
+  {
     name: 'story portrait',
     run: async (page) => {
       const img = page.locator('#story .frame img');

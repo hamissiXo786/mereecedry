@@ -65,7 +65,12 @@ section {
   font-size: 0.875rem;
   line-height: 1.6;
 }
-.wall-label { line-height: 1.6; }
+.wall-label {
+  color: var(--muted);
+  font-family: Inter, var(--font-hn);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
 .room-text { container-type: inline-size; }
 /* sized from its column, so the longest word ("Personality.") always fits */
 .story-title {
@@ -82,7 +87,7 @@ section {
   margin-right: 0.18em;
   border-radius: 0.18em;
   object-fit: cover;
-  object-position: 50% 30%;
+  object-position: 50% 70%; /* her face sits low in this photo */
 }
 .wall-text { max-width: 56ch; line-height: 1.65; }
 .wall-text + .wall-text { margin-top: 1em; }
@@ -157,14 +162,17 @@ section {
 }
 .credit span { align-self: start; overflow-wrap: anywhere; }
 .credit .work { font-weight: 500; }
+/* not yet supplied: quiet words, so the card still reads as finished */
 .credit--slot span,
+.credit--slot .work,
 .credit .pending {
-  padding: 0.25rem 0.625rem;
-  border: 1px dashed;
   color: var(--slot);
+  font-family: var(--font-serif);
+  font-style: italic;
   font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.2;
 }
-.credit .pending { justify-self: start; }
 @media (min-width: 900px) {
   .job-stack { gap: 6rem; }
   .job-card {
@@ -207,13 +215,6 @@ section {
   margin-top: 0.75rem;
   padding-top: 0.625rem;
   border-top: 1px solid var(--line);
-}
-.wall-label {
-  color: var(--muted);
-  font-family: Inter, var(--font-hn);
-  font-size: 0.8125rem;
-  letter-spacing: 0;
-  text-transform: none;
 }
 .wall-label .plate { color: var(--accent); }
 .wall-label .title { color: var(--cream); }

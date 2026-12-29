@@ -1,7 +1,7 @@
 <title>Mereece Dry</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 <style>
   /* Layout: one full-viewport poster. BG photo, giant scrolling name, cutout portrait over it, thin chrome on top. */
   :root {
@@ -14,14 +14,13 @@
     color-scheme: dark;
   }
 
-  html, body { height: 100%; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     background: var(--ink);
     color: var(--cream);
     font-family: var(--font-hn);
     font-weight: 500;
-    overflow: hidden;
     -webkit-font-smoothing: antialiased;
   }
   a { color: var(--cream); text-decoration: none; }
@@ -169,6 +168,7 @@
 
   /* ---------- reduced motion ---------- */
   @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
     .anim-fade-in, .anim-rise-in, .anim-fade-up, .anim-line {
       animation-duration: 0.01ms !important; animation-delay: 0s !important;
     }
@@ -176,6 +176,7 @@
     .bars i, .backdrop, .panel, .close, .d-item { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
   }
 </style>
+<link rel="stylesheet" href="css/sections.css">
 
 <main class="hero" id="hero">
   <!-- BG -->
@@ -196,13 +197,13 @@
   <!-- Footer -->
   <footer class="footer">
     <div class="left anim-fade-up" style="animation-delay:1400ms">
-      <p>Visuals Composer</p>
-      <p>Digital Crafter</p>
-      <p>Obsessed by The Office</p>
+      <p>TV &amp; Radio Host</p>
+      <p>Multimedia Personality</p>
+      <p>Durban, South Africa</p>
     </div>
     <div class="right anim-fade-up" style="animation-delay:1550ms">
-      <p>A homage to</p>
-      <p>Marcus Holloway</p>
+      <p>Find her on</p>
+      <p><a href="https://www.instagram.com/me_reecedry/" target="_blank" rel="noopener">Instagram @me_reecedry</a></p>
     </div>
   </footer>
 
@@ -214,16 +215,15 @@
   <header class="header">
     <div class="anim-fade-up" style="animation-delay:800ms"><a class="brand" href="#">Mereece</a></div>
     <div class="cluster">
-      <div class="anim-fade-up" style="animation-delay:900ms">2025</div>
+      <div class="anim-fade-up" style="animation-delay:900ms">2026</div>
       <ul class="stack">
-        <li class="anim-fade-up" style="animation-delay:1000ms"><a href="#">Story</a></li>
-        <li class="anim-fade-up" style="animation-delay:1080ms"><a href="#">Jobs</a></li>
-        <li class="anim-fade-up" style="animation-delay:1160ms"><a href="#">Message</a></li>
+        <li class="anim-fade-up" style="animation-delay:1000ms"><a href="#story">Story</a></li>
+        <li class="anim-fade-up" style="animation-delay:1080ms"><a href="#jobs">Jobs</a></li>
+        <li class="anim-fade-up" style="animation-delay:1160ms"><a href="#gallery">Gallery</a></li>
+        <li class="anim-fade-up" style="animation-delay:1240ms"><a href="#message">Message</a></li>
       </ul>
       <ul class="stack">
-        <li class="anim-fade-up" style="animation-delay:1150ms"><a href="#">Instagram</a></li>
-        <li class="anim-fade-up" style="animation-delay:1230ms"><a href="#">TikTok</a></li>
-        <li class="anim-fade-up" style="animation-delay:1310ms"><a href="#">YouTube</a></li>
+        <li class="anim-fade-up" style="animation-delay:1150ms"><a href="https://www.instagram.com/me_reecedry/" target="_blank" rel="noopener">Instagram</a></li>
       </ul>
     </div>
   </header>
@@ -243,21 +243,25 @@
     <nav>
       <p class="label d-item sm" style="--d:250ms">Site Index</p>
       <ul class="nav-list">
-        <li class="d-item" style="--d:300ms"><a href="#">Story</a></li>
-        <li class="d-item" style="--d:380ms"><a href="#">Jobs</a></li>
-        <li class="d-item" style="--d:460ms"><a href="#">Message</a></li>
+        <li class="d-item" style="--d:300ms"><a href="#story">Story</a></li>
+        <li class="d-item" style="--d:380ms"><a href="#jobs">Jobs</a></li>
+        <li class="d-item" style="--d:460ms"><a href="#gallery">Gallery</a></li>
+        <li class="d-item" style="--d:540ms"><a href="#message">Message</a></li>
       </ul>
     </nav>
     <div class="find">
       <p class="label d-item sm" style="--d:500ms">Find Me</p>
       <ul class="soc-list">
-        <li class="d-item sm" style="--d:550ms"><a href="#">Instagram</a></li>
-        <li class="d-item sm" style="--d:610ms"><a href="#">TikTok</a></li>
-        <li class="d-item sm" style="--d:670ms"><a href="#">YouTube</a></li>
+        <li class="d-item sm" style="--d:550ms"><a href="https://www.instagram.com/me_reecedry/" target="_blank" rel="noopener">Instagram</a></li>
       </ul>
     </div>
   </aside>
 </main>
+
+<section id="story" aria-label="Story"></section>
+<section id="jobs" aria-label="Jobs"></section>
+<section id="gallery" aria-label="Gallery"></section>
+<section id="message" aria-label="Message"></section>
 
 <script>
   (function () {
@@ -281,3 +285,5 @@
     window.matchMedia('(min-width: 640px)').addEventListener('change', function (m) { if (m.matches && open) set(false); });
   })();
 </script>
+<script src="js/content.js"></script>
+<script src="js/sections.js"></script>

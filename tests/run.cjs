@@ -1,0 +1,47 @@
+// Usage: node tests/run.cjs [name-filter]
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const { chromium } = require('playwright');
+
+const url = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+const filter = process.argv[2] || '';
+
+(async () => {
+  const tests = fs.readdirSync(__dirname)
+    .filter((f) => f.endsWith('.test.cjs'))
+    .sort()
+    .flatMap((f) => require(path.join(__dirname, f)))
+    .filter((t) => t.name.includes(filter));
+  if (!tests.length) {
+    console.log('No tests match "' + filter + '"');
+    process.exit(1);
+  }
+
+  const browser = await chromium.launch();
+  let failed = 0;
+  for (const t of tests) {
+    const context = await browser.newContext({
+      viewport: t.viewport || { width: 1440, height: 900 },
+      ...t.context,
+    });
+    try {
+      const page = await context.newPage();
+      page.setDefaultTimeout(5000);
+      await page.goto(url);
+      await page.waitForTimeout(3000); // hero entrance
+      await t.run(page);
+      console.log('PASS ' + t.name);
+    } catch (err) {
+      failed++;
+      console.log('FAIL ' + t.name + ': ' + err.message);
+    }
+    await context.close();
+  }
+  await browser.close();
+  console.log(`${tests.length - failed}/${tests.length} passed`);
+  process.exit(failed ? 1 : 0);
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

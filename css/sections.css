@@ -1,0 +1,20 @@
+/* Sections below the hero. The hero's own styles stay inline in index.html. */
+:root {
+  --wall: #ecebe6;
+  --ink: #141414;
+  --muted: #66645f;
+  --font-serif: "Instrument Serif", Georgia, serif;
+}
+
+section {
+  min-height: 100vh; /* placeholder height until the section has content */
+  background: var(--wall);
+  color: var(--ink);
+}
+section :focus-visible { outline-color: var(--ink); }
+
+/* hamburger over the light sections; the open drawer is dark, so it stays cream there */
+.burger.on-light .bars i { background: var(--ink); }
+.burger.on-light:focus-visible { outline-color: var(--ink); }
+.is-open .burger.on-light .bars i { background: var(--cream); }
+.is-open .burger.on-light:focus-visible { outline-color: var(--cream); }

@@ -28,9 +28,12 @@ const filter = process.argv[2] || '';
     try {
       const page = await context.newPage();
       page.setDefaultTimeout(5000);
+      const errors = [];
+      page.on('pageerror', (err) => errors.push(err.message));
       await page.goto(url);
       await page.waitForTimeout(3000); // hero entrance
       await t.run(page);
+      if (errors.length) throw new Error('page error: ' + errors.join('; '));
       console.log('PASS ' + t.name);
     } catch (err) {
       failed++;

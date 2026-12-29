@@ -18,3 +18,75 @@ section :focus-visible { outline-color: var(--ink); }
 .burger.on-light:focus-visible { outline-color: var(--ink); }
 .is-open .burger.on-light .bars i { background: var(--cream); }
 .is-open .burger.on-light:focus-visible { outline-color: var(--cream); }
+
+/* ---------- gallery vocabulary, shared by every room ---------- */
+.room {
+  --gutter: clamp(1.5rem, 7vw, 7rem);
+  position: relative;
+  min-height: 0;
+  padding: clamp(5rem, 12vh, 9rem) var(--gutter);
+  display: grid;
+  align-content: start;
+  gap: clamp(3rem, 7vw, 7rem);
+}
+/* thin ink rule dividing one room from the next */
+.room::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--gutter) 0;
+  border-bottom: 1px solid var(--ink);
+}
+@media (min-width: 900px) {
+  .room--split { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: center; }
+}
+
+.room-label,
+.wall-label {
+  font-family: var(--font-hn);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.room-title {
+  margin: 1.5rem 0 2.5rem;
+  font-family: var(--font-hn);
+  font-weight: 500;
+  font-size: clamp(2.75rem, 6vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.wall-text {
+  max-width: 56ch; /* about 60-65 characters of the serif */
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.375rem, 1.9vw, 1.75rem);
+  line-height: 1.45;
+}
+.wall-text + .wall-text { margin-top: 1em; }
+.room-note { margin-top: 2rem; color: var(--muted); font-size: 0.875rem; }
+
+/* a framed work and the label under it */
+.exhibit { margin: 0; width: 100%; max-width: 32rem; justify-self: center; }
+.frame {
+  padding: clamp(1.25rem, 4vw, 3.5rem); /* the mat */
+  border: 1px solid var(--ink);
+  background: #f6f5f1;
+}
+.frame img,
+.placeholder { display: block; width: 100%; aspect-ratio: 4 / 5; }
+.frame img { object-fit: cover; }
+.placeholder {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+  background: var(--wall);
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.wall-label { margin-top: 1.25rem; color: var(--muted); }
+.wall-label .title { color: var(--ink); }
+.wall-label .plate { margin-bottom: 0.5rem; }

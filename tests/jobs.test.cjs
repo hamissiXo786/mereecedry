@@ -15,7 +15,7 @@ module.exports = [
   {
     name: 'jobs groups',
     run: async (page) => {
-      assert.strictEqual((await page.locator('#jobs .room-label').textContent()).trim(), 'Room II — Jobs');
+      assert.strictEqual((await page.locator('#jobs .room-label').textContent()).trim(), '(02) Jobs');
       const heads = (await page.locator('#jobs .credit-group h3').allTextContents()).map((s) => s.trim());
       assert.deepStrictEqual(heads, ['Radio', 'Television', 'Live & Corporate MC']);
     },

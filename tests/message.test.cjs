@@ -11,7 +11,7 @@ module.exports = [
   {
     name: 'message content',
     run: async (page) => {
-      assert.strictEqual(await text(page, '#message .room-label'), 'Room IV — Message');
+      assert.strictEqual(await text(page, '#message .room-label'), '(04) Message');
       assert.strictEqual(await text(page, '#message .book-line'),
         'Book Mereece for radio, television and live events.');
       const link = page.locator('#message .contact a[href="https://www.instagram.com/me_reecedry/"]');

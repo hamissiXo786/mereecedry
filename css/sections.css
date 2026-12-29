@@ -1,45 +1,68 @@
 /* Sections below the hero. The hero's own styles stay inline in index.html. */
 :root {
-  --wall: #ecebe6;
+  --ground: #121110;
+  --cream: #efeee9;
+  --muted: #9d9a93;
+  --accent: #ee7a3a;
+  --magenta: #ac2f63;
   --ink: #141414;
-  --muted: #66645f;
+  --line: rgba(239, 238, 233, 0.24);
   --font-serif: "Instrument Serif", Georgia, serif;
 }
 
+body { background: var(--ground); }
 section {
-  background: var(--wall);
-  color: var(--ink);
+  background: var(--ground);
+  color: var(--cream);
+  font-family: Inter, var(--font-hn);
+  font-weight: 400;
+  font-size: 1.0625rem;
 }
-section :focus-visible { outline-color: var(--ink); }
 
-/* hamburger over the light sections; the open drawer is dark, so it stays cream there */
-.burger.on-light .bars i { background: var(--ink); }
-.burger.on-light:focus-visible { outline-color: var(--ink); }
-.is-open .burger.on-light .bars i { background: var(--cream); }
-.is-open .burger.on-light:focus-visible { outline-color: var(--cream); }
+/* past the hero the hamburger carries its own dark fill, so it reads over any colour */
+.burger.past-hero { background: var(--ground); border-radius: 50%; }
+.is-open .burger.past-hero { background: none; } /* the drawer is dark already */
+
+/* display type */
+.display {
+  margin: 0;
+  font-family: "Inter Tight", var(--font-hn);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
 
 /* ---------- gallery vocabulary, shared by every room ---------- */
 .room {
   --gutter: clamp(1.5rem, 7vw, 7rem);
+  --edge: max(var(--gutter), (100% - 1320px) / 2); /* content stops at 1320px */
   position: relative;
-  padding: clamp(5rem, 12vh, 9rem) var(--gutter);
+  padding: clamp(5rem, 12vh, 9rem) var(--edge);
   display: grid;
   align-content: start;
   gap: clamp(3rem, 7vw, 7rem);
 }
-/* thin ink rule dividing one room from the next */
+/* thin rule dividing one room from the next */
 .room::after {
   content: "";
   position: absolute;
-  inset: auto var(--gutter) 0;
-  border-bottom: 1px solid var(--ink);
+  inset: auto var(--edge) 0;
+  border-bottom: 1px solid var(--line);
 }
 @media (min-width: 900px) {
-  .room--split { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: center; }
+  .room--split { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); column-gap: 4rem; align-items: center; }
 }
 
-.room-label { margin: 0; font-weight: 500; }
-.room-label,
+.room--split::after { content: none; }
+
+.room-label {
+  margin: 0;
+  color: var(--muted);
+  font-family: Inter, var(--font-hn);
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
 .wall-label {
   font-family: var(--font-hn);
   font-size: 0.75rem;
@@ -47,48 +70,57 @@ section :focus-visible { outline-color: var(--ink); }
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
-.room-title {
+.room-text { container-type: inline-size; }
+/* sized from its column, so the longest word ("Personality.") always fits */
+.story-title {
   margin: 1.5rem 0 2.5rem;
-  font-family: var(--font-hn);
-  font-weight: 500;
-  font-size: clamp(2.75rem, 6vw, 5.5rem);
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-size: clamp(min(3.5rem, 18cqi), 13.8cqi, 7.5rem);
 }
-.wall-text {
-  max-width: 56ch; /* about 60-65 characters of the serif */
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(1.375rem, 1.9vw, 1.75rem);
-  line-height: 1.45;
+.chip {
+  display: inline-block;
+  width: 1.5em;
+  height: 0.78em;
+  margin-right: 0.18em;
+  border-radius: 0.18em;
+  object-fit: cover;
+  object-position: 50% 30%;
 }
+.wall-text { max-width: 56ch; line-height: 1.65; }
 .wall-text + .wall-text { margin-top: 1em; }
-.room-note { margin-top: 2rem; color: var(--muted); font-size: 0.875rem; }
+.room-note {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.25rem;
+}
 
 /* a framed work and the label under it */
-.exhibit { margin: 0; width: 100%; max-width: 32rem; justify-self: center; }
+.exhibit { margin: 0; width: 100%; max-width: 26rem; justify-self: center; }
 .frame {
-  padding: clamp(1.25rem, 4vw, 3.5rem); /* the mat */
-  border: 1px solid var(--ink);
-  background: #f6f5f1;
+  padding: clamp(0.5rem, 1.2vw, 0.875rem); /* the mat */
+  border: 1px solid var(--cream);
 }
 .frame img,
 .placeholder { display: block; width: 100%; aspect-ratio: 4 / 5; }
-.frame img { object-fit: cover; }
+.frame img { height: auto; object-fit: cover; }
+.exhibit .frame img { aspect-ratio: 345 / 463; }
 .placeholder {
   display: grid;
   place-items: center;
   padding: 1rem;
   text-align: center;
-  background: var(--wall);
+  background: rgba(239, 238, 233, 0.05);
   color: var(--muted);
   font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 .wall-label { margin-top: 1.25rem; color: var(--muted); }
-.wall-label .title { color: var(--ink); }
+.wall-label .title { color: var(--cream); }
 .wall-label .plate { margin-bottom: 0.5rem; }
+.exhibit .wall-label { font-size: 0.8125rem; letter-spacing: 0; text-transform: none; }
+.exhibit .wall-label .plate { display: inline; color: var(--cream); }
 
 /* ---------- jobs: the exhibition checklist ---------- */
 .room--index { gap: clamp(3rem, 8vh, 5rem); }
@@ -102,17 +134,17 @@ section :focus-visible { outline-color: var(--ink); }
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
-.credit-group ul { border-top: 1px solid var(--ink); }
+.credit-group ul { border-top: 1px solid var(--line); }
 .credit {
   display: grid;
   gap: 0.25rem;
   padding: 1.25rem 0;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
   font-size: 1rem;
   line-height: 1.5;
   transition: background-color 250ms ease;
 }
-.credit:hover { background: rgba(20, 20, 20, 0.05); }
+.credit:hover { background: rgba(239, 238, 233, 0.06); }
 .credit .place,
 .credit .year,
 .credit--slot { color: var(--muted); }
@@ -152,7 +184,7 @@ section :focus-visible { outline-color: var(--ink); }
   text-align: left;
   cursor: zoom-in;
 }
-.plate-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
+.plate-btn:focus-visible { outline: 2px solid var(--cream); outline-offset: 6px; }
 .clip { display: block; overflow: hidden; }
 .plate-btn img { transition: transform 700ms var(--ease-out); }
 .plate-btn:hover img { transform: scale(1.03); }
@@ -196,14 +228,14 @@ section :focus-visible { outline-color: var(--ink); }
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
-.contact { margin: 0; border-top: 1px solid var(--ink); }
+.contact { margin: 0; border-top: 1px solid var(--line); }
 .contact-row {
   display: grid;
   grid-template-columns: 6.5rem minmax(0, 1fr);
   align-items: baseline;
   gap: 1rem;
   padding: 1.25rem 0;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
   line-height: 1.5;
 }
 .contact dt {
@@ -213,16 +245,16 @@ section :focus-visible { outline-color: var(--ink); }
   text-transform: uppercase;
 }
 .contact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: 1.125rem; }
-.contact a { color: var(--ink); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.contact a { color: var(--cream); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
 .contact .to-add { color: var(--muted); }
 .contact .email { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.5rem; }
 .copy {
   padding: 0.25rem 0;
   border: 0;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: none;
-  color: var(--ink);
+  color: var(--cream);
   font-family: var(--font-hn);
   font-size: 0.75rem;
   letter-spacing: 0.2em;
@@ -232,6 +264,29 @@ section :focus-visible { outline-color: var(--ink); }
 .closing { color: var(--muted); font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; }
 @media (min-width: 900px) {
   .contact-row { grid-template-columns: 16rem minmax(0, 1fr); gap: 2rem; }
+}
+
+/* ---------- ticker: her roles, running ---------- */
+.ticker {
+  overflow: hidden;
+  padding: clamp(1.25rem, 3vw, 2.25rem) 0;
+  border-block: 1px solid var(--line);
+  background: var(--ground);
+  color: var(--cream);
+  font-family: "Inter Tight", var(--font-hn);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+/* two identical halves; sliding one half's width loops without a seam */
+.ticker-track { display: flex; width: max-content; animation: ticker 60s linear infinite; }
+.ticker-set { padding-right: 0.35em; }
+.ticker b { margin: 0 0.1em; color: var(--accent); font-weight: inherit; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
 }
 
 /* ---------- reveal: only once the script has opted the page in ---------- */

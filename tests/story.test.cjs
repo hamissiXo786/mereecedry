@@ -7,21 +7,20 @@ module.exports = [
     name: 'story content',
     run: async (page) => {
       const text = async (sel) => (await page.locator(sel).allTextContents()).join(' ').trim();
-      assert.strictEqual(await text('#story .room-label'), 'Room I — Story');
+      assert.strictEqual(await text('#story .room-label'), '(01) Story');
       const bio = await text('#story .wall-text');
       for (const s of ['radio', 'tv', 'durban']) {
         assert(bio.toLowerCase().includes(s), `bio lacks ${s}`);
       }
       assert(!/award|winner|\b(19|20)\d\d\b/i.test(bio), `unsupported claim in bio: ${bio}`);
-      assert((await text('#story .frame .placeholder')).includes('Photo to come'));
-      assert.strictEqual(await text('#story .wall-label .plate'), 'Plate 01');
+      assert.strictEqual(await page.locator('#story .placeholder').count(), 0);
+      assert.strictEqual(await text('#story .wall-label'), 'Plate 01 — Instagram, @me_reecedry');
     },
   },
   {
     name: 'story label invents no year',
     run: async (page) => {
       const label = await page.textContent('#story .wall-label');
-      assert(label.includes('Date to confirm'), `label lacks "Date to confirm": ${label}`);
       assert(!/\b(19|20)\d\d\b/.test(label), `year in label: ${label}`);
     },
   },

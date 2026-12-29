@@ -6,6 +6,9 @@ const INSTAGRAM = 'https://www.instagram.com/me_reecedry/';
 const barColour = (page) =>
   page.$eval('#burger .bars i', (el) => getComputedStyle(el).backgroundColor);
 
+const fill = (page) =>
+  page.$eval('#burger', (el) => getComputedStyle(el).backgroundColor);
+
 module.exports = [
   {
     name: 'page scrolls past hero',
@@ -83,27 +86,29 @@ module.exports = [
     },
   },
   {
-    name: 'burger recolours on light sections',
+    name: 'burger gets a dark fill past the hero',
     viewport: phone,
     run: async (page) => {
-      const onLight = () => page.$eval('#burger', (el) => el.classList.contains('on-light'));
+      const past = () => page.$eval('#burger', (el) => el.classList.contains('past-hero'));
+      assert.strictEqual(await fill(page), 'rgba(0, 0, 0, 0)');
       await page.$eval('#story', (el) => el.scrollIntoView());
-      await page.waitForTimeout(500);
-      assert(await onLight(), 'no on-light over #story');
-      await page.waitForTimeout(400);
-      assert.strictEqual(await barColour(page), 'rgb(20, 20, 20)', 'bars not ink');
-      // the drawer panel is dark, so the open burger stays cream
+      await page.waitForTimeout(900);
+      assert(await past(), 'no past-hero over #story');
+      assert.strictEqual(await fill(page), 'rgb(18, 17, 16)');
+      assert.strictEqual(await barColour(page), 'rgb(239, 238, 233)', 'bars not cream');
+      // the drawer panel is dark already, so the open button needs no fill
       await page.click('#burger');
       await page.waitForTimeout(700);
+      assert.strictEqual(await fill(page), 'rgba(0, 0, 0, 0)');
       assert.strictEqual(await barColour(page), 'rgb(239, 238, 233)', 'open bars not cream');
       await page.click('#burger');
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
       await page.waitForTimeout(500);
-      assert(!(await onLight()), 'on-light left on over the hero');
+      assert(!(await past()), 'past-hero left on over the hero');
     },
   },
   {
-    name: 'burger turns ink as soon as the wall reaches it',
+    name: 'burger fills as soon as the rooms reach it',
     viewport: phone,
     run: async (page) => {
       // leave the given number of hero pixels at the top of the screen
@@ -111,12 +116,11 @@ module.exports = [
         await page.$eval('#hero', (el, left) =>
           scrollTo({ top: el.offsetHeight - left, behavior: 'instant' }), px);
         await page.waitForTimeout(800);
-        return page.$eval('#burger', (el) => el.classList.contains('on-light'));
+        return page.$eval('#burger', (el) => el.classList.contains('past-hero'));
       };
-      assert(!(await heroLeft(70)), 'ink while the wall is still below the button');
-      assert(await heroLeft(30), 'still cream with the wall behind the bars');
-      assert.strictEqual(await barColour(page), 'rgb(20, 20, 20)');
-      assert(!(await heroLeft(70)), 'ink not undone on the way back');
+      assert(!(await heroLeft(70)), 'filled while the rooms are still below the button');
+      assert(await heroLeft(30), 'no fill with the rooms behind the bars');
+      assert(!(await heroLeft(70)), 'fill not undone on the way back');
     },
   },
   {

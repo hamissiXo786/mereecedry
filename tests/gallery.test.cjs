@@ -23,7 +23,7 @@ module.exports = [
   {
     name: 'gallery label',
     run: async (page) => {
-      assert.strictEqual((await page.textContent('#gallery .room-label')).trim(), 'Room III — Gallery');
+      assert.strictEqual((await page.textContent('#gallery .room-label')).trim(), '(03) Gallery');
     },
   },
   {

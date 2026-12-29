@@ -1,12 +1,12 @@
 (function () {
   var burger = document.getElementById('burger');
 
-  // Ink hamburger as soon as the wall under the hero reaches its bars, which sit
-  // midway down the button. offsetTop is unusable where the button is hidden, so
+  // Fill the hamburger as soon as the rooms under the hero reach its bars, which
+  // sit midway down the button. offsetTop is unusable where the button is hidden, so
   // read the CSS top (safe area included) and add half of the 40px height.
   var middle = Math.round((parseFloat(getComputedStyle(burger).top) || 18) + 20);
   new IntersectionObserver(function (entries) {
-    burger.classList.toggle('on-light', !entries[entries.length - 1].isIntersecting);
+    burger.classList.toggle('past-hero', !entries[entries.length - 1].isIntersecting);
   }, { threshold: 0, rootMargin: '-' + middle + 'px 0px 0px 0px' }).observe(document.getElementById('hero'));
 })();
 

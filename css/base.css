@@ -1,0 +1,49 @@
+/* Shared by every room. Each room has its own file: story, jobs, gallery, message. */
+:root {
+  --ground: #121110;   /* near-black, also the ink on colour */
+  --cream: #efeee9;
+  --muted: #9d9a93;    /* only on --ground */
+  /* colours taken from what she wears in the photos */
+  --orange: #ee7a3a;
+  --magenta: #ac2f63;
+  --sky: #8cc4de;
+  --pink: #ef7fae;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --bar: 3.5rem;       /* height of the top bar that appears after the hero */
+  --out: cubic-bezier(.16, 1, .3, 1);
+}
+body { background: var(--ground); }
+
+/* Rooms cover the hero's own layers (up to 30) and stay under the menu (40, 50). */
+section, .ticker { position: relative; z-index: 31; }
+/* Room backgrounds set --room; a room must not clip vertically, or its meter vanishes. */
+section { background: var(--room); }
+
+/* Big type. --w is the width axis (62 to 125), so letters can swell like a voice. */
+.display {
+  margin: 0;
+  font-family: Archivo, var(--font-hn);
+  font-weight: 850;
+  font-stretch: calc(var(--w, 100) * 1%);
+  letter-spacing: -0.035em;
+  line-height: 0.86;
+}
+.display .l { font-stretch: calc(var(--w, 100) * 1%); }
+.display .word { display: inline-block; white-space: nowrap; }
+.room-label { margin: 0; font: 500 0.875rem/1.3 Inter, var(--font-hn); }
+
+/* Level meter: sits on top of a room and rises over the one before it. Bars are
+   added and driven by motion.js; without it the element is empty and invisible. */
+.levels {
+  position: absolute; left: 0; right: 0; bottom: calc(100% - 1px);
+  height: 46vh; display: flex; align-items: flex-end; pointer-events: none;
+}
+.levels i {
+  flex: 1; height: 100%; margin-right: -0.5px; background: var(--room);
+  transform: scaleY(0); transform-origin: 50% 100%; will-change: transform;
+}
+
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.motion-paused .marquee { animation-play-state: paused; }
+
+@media print { .levels, .topbar, .burger { display: none; } }

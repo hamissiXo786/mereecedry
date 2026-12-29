@@ -1,4 +1,4 @@
-// Usage: node tests/run.cjs [name-filter]
+// Usage: node tests/run.cjs [filter]   filter matches the file name or the test name
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -11,8 +11,8 @@ const filter = process.argv[2] || '';
   const tests = fs.readdirSync(__dirname)
     .filter((f) => f.endsWith('.test.cjs'))
     .sort()
-    .flatMap((f) => require(path.join(__dirname, f)))
-    .filter((t) => t.name.includes(filter));
+    .flatMap((f) => require(path.join(__dirname, f)).map((t) => ({ ...t, file: f })))
+    .filter((t) => t.name.includes(filter) || t.file.startsWith(filter + '.'));
   if (!tests.length) {
     console.log('No tests match "' + filter + '"');
     process.exit(1);
@@ -20,7 +20,11 @@ const filter = process.argv[2] || '';
 
   const browser = await chromium.launch();
   let failed = 0;
-  for (const t of tests) {
+  const queue = tests.slice();
+  const worker = async () => {
+    for (let t; (t = queue.shift());) await runOne(t);
+  };
+  const runOne = async (t) => {
     const context = await browser.newContext({
       viewport: t.viewport || { width: 1440, height: 900 },
       ...t.context,
@@ -40,7 +44,8 @@ const filter = process.argv[2] || '';
       console.log('FAIL ' + t.name + ': ' + err.message);
     }
     await context.close();
-  }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
   await browser.close();
   console.log(`${tests.length - failed}/${tests.length} passed`);
   process.exit(failed ? 1 : 0);

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mereece Dry</title>
-<meta name="claude:search" content="A one-page portfolio and booking site for TV and radio host Mereece Dry, laid out like a bold editorial gallery. A full-screen portrait hero leads into four rooms: her story, a credits list of radio, television and MC work, a framed photo gallery with a full-screen viewer, and a booking section with contact details. Dark rooms, cream type and very large headlines, with a scrolling band of her roles.">
+<meta name="claude:search" content="A lively one-page portfolio and booking site for TV and radio host Mereece Dry. The page moves like sound: level meters rise between bright, full-colour rooms, a radio dial tunes through her radio, television and MC work, and headlines swell like a voice. Includes a photo wall with a full-screen viewer and a booking section.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Inter+Tight:wght@500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter:wght@400;500;600&display=swap">
 <style>
   /* Layout: one full-viewport poster. BG photo, giant scrolling name, cutout portrait over it, thin chrome on top. */
   :root {
@@ -186,7 +186,12 @@
     .bars i, .backdrop, .panel, .close, .d-item { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
   }
 </style>
-<link rel="stylesheet" href="css/sections.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/topbar.css">
+<link rel="stylesheet" href="css/story.css">
+<link rel="stylesheet" href="css/jobs.css">
+<link rel="stylesheet" href="css/gallery.css">
+<link rel="stylesheet" href="css/message.css">
 </head>
 <body>
 
@@ -272,110 +277,105 @@
   </aside>
 </main>
 
-<section id="story" class="room room--split" aria-label="Story">
-  <div class="room-text">
-    <h2 class="room-label reveal">(01) Story</h2>
-    <h2 class="display story-title reveal">TV &amp; <span class="keep">Radio Host.</span> Multimedia Personality. <img class="chip" src="assets/gallery/04.webp" alt="">Durban.</h2>
-    <p class="wall-text reveal">Mereece Dry is a TV and radio host and multimedia personality based in Durban, South Africa.</p>
-    <p class="wall-text reveal">Her full-time work as a presenter spans radio, TV and corporate MC engagements, and she is an entertainer too.</p>
-    <p class="wall-text reveal">From the studio desk to the event floor, she is at home behind a microphone — hosting, interviewing and keeping a room moving.</p>
+<nav class="topbar" id="topbar" aria-label="Sections">
+  <a class="topbar-name" href="#hero">Mereece Dry</a>
+  <ul>
+    <li><a href="#story">Story</a></li>
+    <li><a href="#jobs">Jobs</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+  </ul>
+  <a class="topbar-book" href="#message">Book Mereece</a>
+</nav>
+
+<section id="story" class="story" aria-labelledby="story-title">
+  <div class="levels" data-levels aria-hidden="true"></div>
+  <div class="story-text">
+    <p class="room-label">(01) Story</p>
+    <h2 class="display story-title" id="story-title">
+      <span class="line"><span>TV &amp; Radio</span></span>
+      <span class="line"><span>Host.</span></span>
+      <span class="line"><span>Durban.</span></span>
+    </h2>
+    <p class="story-lead">Mereece Dry is a TV and radio host, MC and multimedia personality based in Durban, South Africa.</p>
+    <p class="story-more">From the studio desk to the event floor, she is at home behind a microphone — hosting, interviewing and keeping a room moving.</p>
   </div>
-  <figure class="exhibit">
-    <div class="frame reveal">
-      <img src="assets/story.webp" width="345" height="463" loading="lazy"
-           alt="Black and white portrait of Mereece with her hand across her face">
-    </div>
-    <figcaption class="wall-label reveal"><span class="plate">Plate 01</span> — Instagram, @me_reecedry</figcaption>
-  </figure>
+  <div class="story-art">
+    <img src="assets/halftone-story.webp" width="1400" height="1878" alt="Halftone portrait of Mereece with her hand across her face">
+  </div>
 </section>
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track">
-    <p class="ticker-set">TV Host <b>—</b> Radio Host <b>—</b> MC <b>—</b> Multimedia Personality <b>—</b> TV Host <b>—</b> Radio Host <b>—</b> MC <b>—</b> Multimedia Personality <b>—</b></p>
-    <p class="ticker-set">TV Host <b>—</b> Radio Host <b>—</b> MC <b>—</b> Multimedia Personality <b>—</b> TV Host <b>—</b> Radio Host <b>—</b> MC <b>—</b> Multimedia Personality <b>—</b></p>
-  </div>
+
+<div class="ticker">
+  <div class="ticker-band ticker-band--a" aria-hidden="true"><div class="ticker-track"></div></div>
+  <div class="ticker-band ticker-band--b" aria-hidden="true"><div class="ticker-track"></div></div>
+  <button class="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
 </div>
-<section id="jobs" class="room room--index" aria-label="Jobs">
-  <h2 class="room-label reveal">(02) Jobs</h2>
-  <div class="job-stack">
-    <article class="job-card job-card--accent">
-      <div class="job-photo reveal">
-        <img src="assets/gallery/02.webp" width="345" height="463" loading="lazy"
-             alt="Mereece at a studio microphone beside a mixing desk">
-      </div>
-      <div class="job-text reveal">
-        <p class="job-index" aria-hidden="true">(01/03)</p>
-        <h3 class="display">Radio</h3>
-        <ul>
-          <li class="credit">
-            <span class="role">Presenter</span>
-            <span class="work">Durban Youth Radio</span>
-            <span class="place">Durban</span>
-            <span class="year pending">Year to confirm</span>
-          </li>
-        </ul>
-      </div>
-    </article>
-    <article class="job-card job-card--cream">
-      <div class="job-photo reveal">
-        <img src="assets/gallery/11.webp" width="345" height="463" loading="lazy"
-             alt="Portrait of Mereece with her eyes closed against a pale wall">
-      </div>
-      <div class="job-text reveal">
-        <p class="job-index" aria-hidden="true">(02/03)</p>
-        <h3 class="display">Television</h3>
-        <ul>
-          <li class="credit">
-            <span class="role">Presenter &amp; interviewer</span>
-            <span class="work">On-camera interviews and event coverage</span>
-            <span class="place">South Africa</span>
-            <span class="year pending">—</span>
-          </li>
-        </ul>
-      </div>
-    </article>
-    <article class="job-card job-card--magenta">
-      <div class="job-photo reveal">
-        <img src="assets/gallery/01.webp" width="345" height="463" loading="lazy"
-             alt="Mereece speaking into a handheld microphone in a black and white dress">
-      </div>
-      <div class="job-text reveal">
-        <p class="job-index" aria-hidden="true">(03/03)</p>
-        <h3 class="display">Live &amp; Corporate MC</h3>
-        <ul>
-          <li class="credit">
-            <span class="role">MC &amp; host</span>
-            <span class="work">Brand activations, launches and corporate events</span>
-            <span class="place">Durban</span>
-            <span class="year pending">—</span>
-          </li>
-        </ul>
-      </div>
-    </article>
-  </div>
+
+<section id="jobs" class="jobs" aria-labelledby="jobs-title">
+  <h2 class="visually-hidden" id="jobs-title">Jobs</h2>
+  <article class="station station--radio" id="station-radio">
+    <div class="levels" data-levels aria-hidden="true"></div>
+    <p class="room-label">(02) Jobs</p>
+    <h3 class="display station-title">Radio</h3>
+    <img class="station-photo" src="assets/gallery/02.webp" width="345" height="465" alt="Mereece speaking into a studio microphone at a radio desk">
+    <div class="station-text">
+      <p class="station-role">Presenter</p>
+      <p class="station-work">Durban Youth Radio, Durban</p>
+    </div>
+  </article>
+  <article class="station station--tv" id="station-tv">
+    <div class="levels" data-levels aria-hidden="true"></div>
+    <p class="room-label">(02) Jobs</p>
+    <h3 class="display station-title">Television</h3>
+    <img class="station-photo" src="assets/gallery/03.webp" width="345" height="463" alt="Mereece interviewing a performer with a handheld microphone">
+    <div class="station-text">
+      <p class="station-role">Presenter &amp; interviewer</p>
+      <p class="station-work">On-camera interviews and event coverage</p>
+    </div>
+  </article>
+  <article class="station station--mc" id="station-mc">
+    <div class="levels" data-levels aria-hidden="true"></div>
+    <p class="room-label">(02) Jobs</p>
+    <h3 class="display station-title"><small>Live &amp; Corporate</small> MC</h3>
+    <img class="station-photo" src="assets/gallery/01.webp" width="345" height="463" alt="Mereece holding a microphone at an event, in a black and white floral dress">
+    <div class="station-text">
+      <p class="station-role">MC &amp; host</p>
+      <p class="station-work">Brand activations, launches and corporate events</p>
+    </div>
+  </article>
+  <nav class="dial" aria-label="Tune to a job">
+    <div class="dial-ticks" aria-hidden="true"></div>
+    <div class="dial-needle" aria-hidden="true"></div>
+    <a href="#station-radio">Radio</a>
+    <a href="#station-tv">Television</a>
+    <a href="#station-mc">Live &amp; MC</a>
+  </nav>
 </section>
-<section id="gallery" class="room room--gallery" aria-label="Gallery">
-  <h2 class="room-label reveal">(03) Gallery</h2>
-  <p class="display gallery-title reveal" aria-hidden="true">Gallery<b>.</b></p>
+
+<section id="gallery" class="gallery" aria-labelledby="gallery-title">
+  <div class="levels" data-levels aria-hidden="true"></div>
+  <header class="gallery-head">
+    <p class="room-label">(03) Gallery</p>
+    <h2 class="display gallery-title" id="gallery-title">Gallery.</h2>
+    <p class="gallery-credit">Photos from <a href="https://www.instagram.com/me_reecedry/" target="_blank" rel="noopener">@me_reecedry</a></p>
+  </header>
   <div class="hang"></div>
 </section>
-<section id="message" class="room room--message" aria-label="Message">
-  <h2 class="room-label reveal">(04) Message</h2>
-  <div class="book reveal">
-    <h2 class="display book-title">Book Mereece<b>.</b></h2>
-    <p class="book-sub">For radio, television and live events.</p>
+
+<section id="message" class="message" aria-labelledby="message-title">
+  <div class="levels" data-levels aria-hidden="true"></div>
+  <div class="message-text">
+    <p class="room-label">(04) Message</p>
+    <h2 class="display message-title" id="message-title">Book Mereece.</h2>
+    <p class="message-sub">For radio, television and live events.</p>
+    <a class="cta" href="https://www.instagram.com/me_reecedry/" target="_blank" rel="noopener">Message her on Instagram</a>
+    <p class="handle">@me_reecedry</p>
+    <p class="email" hidden></p>
+    <p class="based">Durban, South Africa</p>
   </div>
-  <p class="handle-line reveal"><span class="handle-label">Instagram</span><a class="display handle" href="https://www.instagram.com/me_reecedry/" target="_blank" rel="noopener" aria-label="@me_reecedry on Instagram">@me_reecedry</a></p>
-  <dl class="contact">
-    <div class="contact-row reveal">
-      <dt>Email</dt>
-      <dd class="email" aria-live="polite"><span class="to-add">Email to add</span></dd>
-    </div>
-    <div class="contact-row reveal">
-      <dt>Based in</dt>
-      <dd>Durban, South Africa</dd>
-    </div>
-  </dl>
-  <p class="closing reveal">Mereece Dry — 2026</p>
+  <div class="message-art">
+    <img src="assets/halftone-smile.webp" width="1400" height="1225" alt="Halftone portrait of Mereece laughing">
+  </div>
+  <p class="closing">Mereece Dry — 2026</p>
 </section>
 
 <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
@@ -411,6 +411,11 @@
   })();
 </script>
 <script src="js/content.js"></script>
-<script src="js/sections.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/topbar.js"></script>
+<script src="js/story.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/message.js"></script>
 </body>
 </html>

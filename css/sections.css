@@ -22,6 +22,8 @@ section {
 /* past the hero the hamburger carries its own dark fill, so it reads over any colour */
 .burger.past-hero { background: var(--ground); border-radius: 50%; }
 .is-open .burger.past-hero { background: none; } /* the drawer is dark already */
+/* the cream ring goes inside the fill, where a pale field cannot swallow it */
+.burger.past-hero:focus-visible { outline-width: 2px; outline-offset: -4px; }
 
 /* display type */
 .display {
@@ -122,41 +124,65 @@ section {
 .exhibit .wall-label { font-size: 0.8125rem; letter-spacing: 0; text-transform: none; }
 .exhibit .wall-label .plate { display: inline; color: var(--cream); }
 
-/* ---------- jobs: the exhibition checklist ---------- */
+/* ---------- jobs: stacking cards ---------- */
 .room--index { gap: clamp(3rem, 8vh, 5rem); }
-/* the ruled list closes itself; a room rule under it reads as an empty row */
+/* the cards close the room; a room rule under them would be noise */
 .room--index::after { content: none; }
-.credit-group h3 {
-  margin: 0 0 1rem;
-  font-family: var(--font-hn);
-  font-weight: 500;
-  font-size: 0.875rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+/* the cards' own containing block, so each can stick past its grid row */
+.job-stack { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+.job-card {
+  --slot: #3b2114; /* unfilled fields: softer than the text, still 4.5:1 on the field */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  padding: clamp(1rem, 3vw, 3rem);
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--ink);
 }
-.credit-group ul { border-top: 1px solid var(--line); }
+.job-card--cream { --slot: #5a5751; background: var(--cream); }
+.job-card--magenta { --slot: #f0dbe2; background: var(--magenta); color: var(--cream); }
+.job-photo { width: 100%; max-width: 420px; }
+.job-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.job-text { display: flex; flex-direction: column; min-width: 0; container-type: inline-size; }
+.job-index { align-self: flex-end; font-size: 0.875rem; line-height: 1.6; }
+.job-text h3 { margin: 0.5rem 0 2rem; font-size: min(9rem, 19cqi); }
+.job-text ul { margin-top: auto; }
 .credit {
   display: grid;
-  gap: 0.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
   padding: 1.25rem 0;
-  border-bottom: 1px solid var(--line);
+  border-block: 1px solid;
   font-size: 1rem;
   line-height: 1.5;
-  transition: background-color 250ms ease;
 }
-.credit:hover { background: rgba(239, 238, 233, 0.06); }
-.credit .place,
-.credit .year,
-.credit--slot { color: var(--muted); }
+.credit span { align-self: start; overflow-wrap: anywhere; }
+.credit .work { font-weight: 500; }
+.credit--slot span,
+.credit .pending {
+  padding: 0.25rem 0.625rem;
+  border: 1px dashed;
+  color: var(--slot);
+  font-weight: 400;
+}
+.credit .pending { justify-self: start; }
 @media (min-width: 900px) {
-  .credit {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) 9rem;
-    align-items: start;
-    gap: 2rem;
+  .job-stack { gap: 6rem; }
+  .job-card {
+    grid-template-columns: minmax(0, min(420px, 42%)) minmax(0, 1fr);
+    column-gap: clamp(2rem, 4vw, 4rem);
+    min-height: min(88vh, 680px);
   }
+  /* cropped to the card's height, so it never stretches the card */
+  .job-photo { position: relative; }
+  .job-photo img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .credit { transition: none; }
+/* the stack: only where a whole card fits the screen, and motion is welcome */
+@media (min-width: 900px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .job-card { position: sticky; top: calc(5vh + var(--step, 0px)); margin-bottom: calc(48px - var(--step, 0px)); }
+  .job-card:nth-child(2) { --step: 24px; }
+  .job-card:nth-child(3) { --step: 48px; }
 }
 
 /* ---------- gallery: a salon hang ---------- */
@@ -293,7 +319,7 @@ section {
 .js-reveal .reveal {
   opacity: .001;
   transform: translateY(24px);
-  transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out), background-color 250ms ease;
+  transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out);
 }
 .js-reveal .reveal.is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {

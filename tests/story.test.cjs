@@ -36,4 +36,27 @@ module.exports = [
       assert(box.y >= bio.y + bio.height, 'frame not below the text');
     },
   },
+  {
+    name: 'story headline does not orphan Host on a phone',
+    viewport: { width: 390, height: 844 },
+    run: async (page) => {
+      const lines = await page.$eval('#story .story-title', (el) => {
+        const node = el.querySelector('.keep') ? el.querySelector('.keep') : el;
+        const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+        const top = (word) => {
+          walker.currentNode = node;
+          for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+            const at = t.data.indexOf(word);
+            if (at < 0) continue;
+            const range = document.createRange();
+            range.setStart(t, at);
+            range.setEnd(t, at + word.length);
+            return Math.round(range.getBoundingClientRect().top);
+          }
+        };
+        return [top('Radio'), top('Host.')];
+      });
+      assert.strictEqual(lines[0], lines[1], `Radio and Host. split: ${lines}`);
+    },
+  },
 ];

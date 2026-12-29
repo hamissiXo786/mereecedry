@@ -12,17 +12,63 @@ module.exports = [
     name: 'message content',
     run: async (page) => {
       assert.strictEqual(await text(page, '#message .room-label'), '(04) Message');
-      assert.strictEqual(await text(page, '#message .book-line'),
-        'Book Mereece for radio, television and live events.');
-      const link = page.locator('#message .contact a[href="https://www.instagram.com/me_reecedry/"]');
-      assert.strictEqual((await link.textContent()).trim(), '@me_reecedry');
-      assert.strictEqual(await link.getAttribute('target'), '_blank');
-      assert.strictEqual(await link.getAttribute('rel'), 'noopener');
       assert.deepStrictEqual(await page.locator('#message .contact dt').allTextContents(),
-        ['Instagram', 'Email', 'Based in']);
-      assert.strictEqual((await page.locator('#message .contact dd').nth(2).textContent()).trim(),
+        ['Email', 'Based in']);
+      assert.strictEqual((await page.locator('#message .contact dd').nth(1).textContent()).trim(),
         'Durban, South Africa');
       assert.strictEqual(await text(page, '#message .closing'), 'Mereece Dry — 2026');
+    },
+  },
+  {
+    name: 'book line',
+    run: async (page) => {
+      assert.strictEqual(await text(page, '#message h2.display'), 'Book Mereece.');
+      assert((await page.locator('#message p').allTextContents())
+        .map((t) => t.trim()).includes('For radio, television and live events.'));
+    },
+  },
+  {
+    name: 'handle',
+    run: async (page) => {
+      const link = page.locator('#message a.handle');
+      assert.strictEqual((await link.textContent()).trim(), '@me_reecedry');
+      assert.strictEqual(await link.getAttribute('href'), 'https://www.instagram.com/me_reecedry/');
+      assert.strictEqual(await link.getAttribute('target'), '_blank');
+      assert.strictEqual(await link.getAttribute('rel'), 'noopener');
+      assert.strictEqual(await link.evaluate((el) => getComputedStyle(el).color), 'rgb(238, 122, 58)');
+    },
+  },
+  {
+    name: 'message display type fits narrow phones',
+    viewport: { width: 320, height: 640 },
+    run: async (page) => {
+      for (const sel of ['#message h2.display', '#message a.handle']) {
+        const fit = await page.locator(sel).evaluate((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return { right: range.getBoundingClientRect().right,
+            edge: el.closest('section').clientWidth - 16,
+            lines: range.getClientRects().length };
+        });
+        assert(fit.right <= fit.edge, `${sel} reaches ${fit.right}`);
+        if (sel.includes('handle')) assert.strictEqual(fit.lines, 1, 'handle broke apart');
+      }
+    },
+  },
+  {
+    name: 'rooms stay still under reduced motion',
+    context: { reducedMotion: 'reduce' },
+    run: async (page) => {
+      const moving = await page.evaluate(() => {
+        const all = document.querySelectorAll(['#story', '#jobs', '#gallery', '#message', '.ticker']
+          .map((s) => `${s}, ${s} *`).join(', '));
+        return [...all].filter((el) => {
+          const css = getComputedStyle(el);
+          return css.transitionDuration.split(',').some((d) => parseFloat(d) > 0) ||
+            el.getAnimations().some((a) => a.playState === 'running');
+        }).map((el) => el.tagName + '.' + el.className);
+      });
+      assert.deepStrictEqual(moving, []);
     },
   },
   {
@@ -83,7 +129,7 @@ module.exports = [
         await page.waitForTimeout(200);
       }
       const [scroll, inner] = await page.evaluate(() =>
-        [document.documentElement.scrollWidth, window.innerWidth]);
+        [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
       assert(scroll <= inner, `scrollWidth ${scroll} > ${inner}`);
     },
   },
@@ -156,6 +202,14 @@ module.exports = [
       const linked = await page.context().newPage();
       await linked.goto(page.url() + '#message');
       await linked.waitForTimeout(2500);
+      const onScreen = await linked.$$eval('#message .reveal', (els) => els
+        .filter((el) => el.getBoundingClientRect().top < innerHeight - 24)
+        .map((el) => getComputedStyle(el).opacity));
+      assert(onScreen.length > 1, 'nothing on screen');
+      assert.deepStrictEqual([...new Set(onScreen)], ['1']);
+      // the finale runs past one screen: the rest shows on the way down
+      await linked.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+      await linked.waitForTimeout(1500);
       assert.deepStrictEqual([...new Set(await opacities(linked, '#message .reveal'))], ['1']);
     },
   },

@@ -70,8 +70,11 @@ section {
 /* sized from its column, so the longest word ("Personality.") always fits */
 .story-title {
   margin: 1.5rem 0 2.5rem;
+  font-size: clamp(3rem, 8vw, 7.5rem); /* where cqi is unknown */
   font-size: clamp(min(3.5rem, 18cqi), 13.8cqi, 7.5rem);
+  text-wrap: balance;
 }
+.story-title .keep { white-space: nowrap; }
 .chip {
   display: inline-block;
   width: 1.5em;
@@ -137,7 +140,11 @@ section {
 .job-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
 .job-text { display: flex; flex-direction: column; min-width: 0; container-type: inline-size; }
 .job-index { align-self: flex-end; font-size: 0.875rem; line-height: 1.6; }
-.job-text h3 { margin: 0.5rem 0 2rem; font-size: min(9rem, 19cqi); }
+.job-text h3 {
+  margin: 0.5rem 0 2rem;
+  font-size: min(9rem, 9vw); /* where cqi is unknown */
+  font-size: min(9rem, 19cqi);
+}
 .job-text ul { margin-top: auto; }
 .credit {
   display: grid;
@@ -257,53 +264,49 @@ section {
   .plate-btn:hover img { transform: none; }
 }
 
-/* ---------- message: the booking line ---------- */
+/* ---------- message: the booking line, the finale ---------- */
 .room--message { gap: clamp(3rem, 8vh, 5rem); padding-bottom: 2.5rem; }
 .room--message::after { content: none; } /* last room: nothing follows, so no dividing rule */
-.book-line {
-  max-width: 18ch;
-  margin: 0;
-  font-family: var(--font-hn);
-  font-weight: 500;
-  font-size: clamp(2.5rem, 6vw, 5.5rem);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+.room--message > * { min-width: 0; }
+.book-title { font-size: clamp(min(4.5rem, 20vw), 15.5vw, 13rem); }
+.book-title b { color: var(--accent); font-weight: inherit; }
+.book-sub {
+  margin-top: 1.5rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.875rem);
+  line-height: 1.4;
   text-wrap: balance;
 }
+/* one unbroken word, so it scales with the screen */
+.handle { display: inline-block; max-width: 100%; overflow-wrap: anywhere; font-size: min(12.6vw, 10.5rem); line-height: 1.1; }
+.handle, .handle:visited { color: var(--accent); }
+.handle:hover { text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.12em; }
+.handle:focus-visible { outline: 2px solid var(--cream); outline-offset: 6px; }
 .contact { margin: 0; border-top: 1px solid var(--line); }
 .contact-row {
   display: grid;
   grid-template-columns: 6.5rem minmax(0, 1fr);
   align-items: baseline;
   gap: 1rem;
-  padding: 1.25rem 0;
+  padding: 1.5rem 0;
   border-bottom: 1px solid var(--line);
   line-height: 1.5;
 }
-.contact dt {
-  color: var(--muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-.contact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: 1.125rem; }
-.contact a { color: var(--cream); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.contact dt { color: var(--muted); font-size: 0.875rem; }
+.contact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--cream); font-size: 1.25rem; }
 .contact .to-add { color: var(--muted); }
 .contact .email { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.5rem; }
 .copy {
   padding: 0.25rem 0;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--accent);
   border-radius: 0;
   background: none;
   color: var(--cream);
-  font-family: var(--font-hn);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-family: Inter, var(--font-hn);
+  font-size: 0.875rem;
   cursor: pointer;
 }
-.closing { color: var(--muted); font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; }
+.closing { color: var(--muted); font-size: 0.8125rem; }
 @media (min-width: 900px) {
   .contact-row { grid-template-columns: 16rem minmax(0, 1fr); gap: 2rem; }
 }

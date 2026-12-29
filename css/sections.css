@@ -175,6 +175,8 @@ section :focus-visible { outline-color: var(--ink); }
   .hang > :nth-child(6n+4) { grid-column: span 3; margin-top: 3rem; }
   .hang > :nth-child(6n+5) { grid-column: span 5; }
   .hang > :nth-child(6n) { grid-column: span 4; margin-top: 5rem; }
+  /* the four empty frames share one wall, keeping the staggered offsets */
+  .hang--empty > :nth-child(n) { grid-column: span 3; }
 }
 @media (prefers-reduced-motion: reduce) {
   .plate-btn img { transition: none; }

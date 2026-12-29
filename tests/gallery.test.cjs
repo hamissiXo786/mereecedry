@@ -42,6 +42,20 @@ module.exports = [
     },
   },
   {
+    name: 'empty hang leaves no frame alone on its last row',
+    run: async (page) => {
+      for (const width of [1440, 900, 700]) {
+        await page.setViewportSize({ width, height: 900 });
+        // offsetTop ignores the reveal transform
+        const works = await page.$$eval('#gallery .hang > *', (els) =>
+          els.map((el) => ({ top: el.offsetTop, bottom: el.offsetTop + el.offsetHeight })));
+        const last = works.reduce((a, b) => (b.top > a.top ? b : a));
+        assert(works.some((w) => w !== last && w.bottom > last.top && w.top < last.bottom),
+          `orphan at ${width}px: ${JSON.stringify(works)}`);
+      }
+    },
+  },
+  {
     name: 'plates numbered from 02',
     run: async (page) => {
       await inject(page);

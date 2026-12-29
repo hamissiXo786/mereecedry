@@ -107,6 +107,14 @@ module.exports = [
     },
   },
   {
+    name: 'unscrolled rooms print',
+    run: async (page) => {
+      await page.emulateMedia({ media: 'print' });
+      await page.waitForTimeout(1200);
+      assert((await opacities(page)).every((o) => o === '1'), 'blank content in print');
+    },
+  },
+  {
     name: 'reveal shows on scroll',
     run: async (page) => {
       const first = page.locator('#jobs .reveal').first();
@@ -120,7 +128,7 @@ module.exports = [
   {
     name: 'reveal covers rendered gallery items and anything in view',
     run: async (page) => {
-      assert.strictEqual(await page.locator('#gallery .hang > .reveal').count(), 6);
+      assert.strictEqual(await page.locator('#gallery .hang > .reveal').count(), 4);
       // put the hang's top 60px above the viewport bottom, then render a fresh
       // item there: its first observer report is of a sliver under 15%
       await page.$eval('#gallery .hang', (el) => window.scrollTo({

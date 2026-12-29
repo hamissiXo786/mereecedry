@@ -20,6 +20,29 @@ module.exports = [
     },
   },
   {
+    name: 'standards mode, language and headings',
+    viewport: phone,
+    run: async (page) => {
+      const m = await page.evaluate(() => ({
+        mode: document.compatMode,
+        lang: document.documentElement.lang,
+        viewport: !!document.querySelector('meta[name="viewport"]'),
+        h1: [...document.querySelectorAll('h1')].map((h) => h.textContent),
+        labels: [...document.querySelectorAll('.room-label')].map((l) => l.tagName),
+        hero: document.querySelector('.hero').getBoundingClientRect().height,
+        inner: innerHeight,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      }));
+      assert.strictEqual(m.mode, 'CSS1Compat');
+      assert.strictEqual(m.lang, 'en');
+      assert(m.viewport, 'no viewport meta');
+      assert.deepStrictEqual(m.h1, ['Mereece Dry']);
+      assert.deepStrictEqual(m.labels, ['H2', 'H2', 'H2', 'H2']);
+      assert.strictEqual(m.hero, m.inner);
+      assert(m.overflow <= 0, `overflows by ${m.overflow}px`);
+    },
+  },
+  {
     name: 'sections exist',
     run: async (page) => {
       for (const id of ['story', 'jobs', 'gallery', 'message']) {
@@ -77,6 +100,23 @@ module.exports = [
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
       await page.waitForTimeout(500);
       assert(!(await onLight()), 'on-light left on over the hero');
+    },
+  },
+  {
+    name: 'burger turns ink as soon as the wall reaches it',
+    viewport: phone,
+    run: async (page) => {
+      // leave the given number of hero pixels at the top of the screen
+      const heroLeft = async (px) => {
+        await page.$eval('#hero', (el, left) =>
+          scrollTo({ top: el.offsetHeight - left, behavior: 'instant' }), px);
+        await page.waitForTimeout(800);
+        return page.$eval('#burger', (el) => el.classList.contains('on-light'));
+      };
+      assert(!(await heroLeft(70)), 'ink while the wall is still below the button');
+      assert(await heroLeft(30), 'still cream with the wall behind the bars');
+      assert.strictEqual(await barColour(page), 'rgb(20, 20, 20)');
+      assert(!(await heroLeft(70)), 'ink not undone on the way back');
     },
   },
   {

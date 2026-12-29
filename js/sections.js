@@ -1,11 +1,13 @@
 (function () {
   var burger = document.getElementById('burger');
 
-  // Ink hamburger once the hero has scrolled out of view. The -1px margin stops a
-  // hero that only touches the top edge from counting as still in view.
+  // Ink hamburger as soon as the wall under the hero reaches its bars, which sit
+  // midway down the button. offsetTop is unusable where the button is hidden, so
+  // read the CSS top (safe area included) and add half of the 40px height.
+  var middle = Math.round((parseFloat(getComputedStyle(burger).top) || 18) + 20);
   new IntersectionObserver(function (entries) {
     burger.classList.toggle('on-light', !entries[entries.length - 1].isIntersecting);
-  }, { threshold: 0, rootMargin: '-1px 0px 0px 0px' }).observe(document.getElementById('hero'));
+  }, { threshold: 0, rootMargin: '-' + middle + 'px 0px 0px 0px' }).observe(document.getElementById('hero'));
 })();
 
 // Fade and rise on first view. Without this script, or under reduced motion,
@@ -105,15 +107,16 @@
   // Wall label built only from the photo's own fields; a gap says so.
   function fillLabel(node, photo, i) {
     node.textContent = '';
-    node.appendChild(el('p', 'plate', plate(i)));
+    node.appendChild(el('span', 'plate', plate(i)));
     [['title', photo.caption, 'Caption to come'],
      ['meta', photo.place, 'Place to come'],
      ['meta', photo.year, 'Year to confirm']].forEach(function (f) {
-      node.appendChild(el('p', f[1] ? f[0] : f[0] + ' to-add', String(f[1] || f[2])));
+      node.appendChild(el('span', f[1] ? f[0] : f[0] + ' to-add', String(f[1] || f[2])));
     });
   }
 
-  // Same label inside a button, where only phrasing content is allowed.
+  // Labels are built from spans throughout: inside a plate button only phrasing
+  // content is allowed.
   function spanLabel(photo, i) {
     var label = el('span', 'wall-label');
     fillLabel(label, photo, i);
@@ -130,14 +133,18 @@
     photos = list || [];
     hang = root;
     root.textContent = '';
+    root.classList.toggle('hang--empty', !photos.length);
 
     if (!photos.length) {
-      for (var n = 0; n < 6; n++) {
+      for (var n = 0; n < 4; n++) {
         var work = el('div', 'work');
         var frame = el('div', 'frame');
         frame.appendChild(el('div', 'placeholder', 'Photo to come'));
         work.appendChild(frame);
-        work.appendChild(spanLabel({}, n));
+        // the frame already says the photo is to come
+        var tag = el('span', 'wall-label');
+        tag.appendChild(el('span', 'plate', plate(n)));
+        work.appendChild(tag);
         hangWork(root, work);
       }
       return;
@@ -190,7 +197,8 @@
   box.querySelector('.lightbox-next').addEventListener('click', function () { show(current + 1); });
 
   document.addEventListener('keydown', function (e) {
-    if (box.hidden) return;
+    // modified keys belong to the browser (Alt+Left is Back)
+    if (box.hidden || e.altKey || e.metaKey || e.ctrlKey) return;
     if (e.key === 'Escape') {
       closeLightbox();
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {

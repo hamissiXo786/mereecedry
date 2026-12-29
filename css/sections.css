@@ -38,6 +38,7 @@ section :focus-visible { outline-color: var(--ink); }
   .room--split { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: center; }
 }
 
+.room-label { margin: 0; font-weight: 500; }
 .room-label,
 .wall-label {
   font-family: var(--font-hn);
@@ -91,7 +92,8 @@ section :focus-visible { outline-color: var(--ink); }
 
 /* ---------- jobs: the exhibition checklist ---------- */
 .room--index { gap: clamp(3rem, 8vh, 5rem); }
-.room--index .room-label { margin: 0; font-weight: 500; }
+/* the ruled list closes itself; a room rule under it reads as an empty row */
+.room--index::after { content: none; }
 .credit-group h3 {
   margin: 0 0 1rem;
   font-family: var(--font-hn);
@@ -127,14 +129,13 @@ section :focus-visible { outline-color: var(--ink); }
 
 /* ---------- gallery: a salon hang ---------- */
 .room--gallery { gap: clamp(3rem, 8vh, 5rem); }
-.room--gallery .room-label { margin: 0; font-weight: 500; }
 .hang { display: grid; gap: clamp(3rem, 6vw, 6rem); }
 .hang > * { min-width: 0; }
 .hang .frame { display: block; padding: clamp(1rem, 2.5vw, 2.25rem); }
 .hang .frame img,
 .hang .placeholder { aspect-ratio: var(--ratio, 4 / 5); }
 .hang .wall-label,
-.hang .wall-label p { display: block; }
+.wall-label > span { display: block; }
 .wall-label .to-add { color: var(--muted); }
 .hang > :nth-child(3n+2) { --ratio: 1 / 1; }
 .hang > :nth-child(3n) { --ratio: 3 / 4; }
@@ -156,6 +157,10 @@ section :focus-visible { outline-color: var(--ink); }
 .plate-btn img { transition: transform 700ms var(--ease-out); }
 .plate-btn:hover img { transform: scale(1.03); }
 
+/* an empty hang stays compact on a phone */
+@media (max-width: 599.98px) {
+  .hang--empty { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 2rem 1rem; }
+}
 @media (min-width: 600px) {
   .hang { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .hang > :nth-child(even) { margin-top: 4rem; }
@@ -178,8 +183,7 @@ section :focus-visible { outline-color: var(--ink); }
 
 /* ---------- message: the booking line ---------- */
 .room--message { gap: clamp(3rem, 8vh, 5rem); padding-bottom: 2.5rem; }
-.room--message::after { content: none; } /* last room: the closing line carries the rule */
-.room--message .room-label { font-weight: 500; }
+.room--message::after { content: none; } /* last room: nothing follows, so no dividing rule */
 .book-line {
   max-width: 18ch;
   margin: 0;
@@ -237,6 +241,10 @@ section :focus-visible { outline-color: var(--ink); }
 .js-reveal .reveal.is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .js-reveal .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+@media print {
+  .js-reveal .reveal { opacity: 1; transform: none; }
 }
 
 /* ---------- lightbox ---------- */

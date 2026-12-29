@@ -30,7 +30,9 @@ module.exports = [
     name: 'placeholders are not clickable',
     run: async (page) => {
       const items = page.locator('#gallery .frame .placeholder');
-      assert.strictEqual(await items.count(), 6);
+      assert.strictEqual(await items.count(), 4);
+      assert.deepStrictEqual(await page.locator('#gallery .wall-label').allTextContents(),
+        ['Plate 02', 'Plate 03', 'Plate 04', 'Plate 05']);
       for (const t of await items.allTextContents()) assert.strictEqual(t.trim(), 'Photo to come');
       assert.strictEqual(await page.locator('#gallery .plate-btn').count(), 0);
       assert.strictEqual(await page.locator('#gallery button').count(), 0);
@@ -54,7 +56,7 @@ module.exports = [
     run: async (page) => {
       await inject(page, [{ src: 'assets/bg.webp' }]);
       const label = page.locator('#gallery .plate-btn .wall-label');
-      assert.deepStrictEqual(await label.locator('p').allTextContents(),
+      assert.deepStrictEqual(await label.locator('span').allTextContents(),
         ['Plate 02', 'Caption to come', 'Place to come', 'Year to confirm']);
       assert.strictEqual(await label.locator('.to-add').count(), 3);
       await plateBtn(page, 0).click();
@@ -87,6 +89,21 @@ module.exports = [
       assert.strictEqual(await caption(page), 'Caption 1');
       await page.keyboard.press('ArrowLeft');
       assert.strictEqual(await caption(page), 'Caption 3');
+    },
+  },
+  {
+    name: 'lightbox leaves modified arrows to the browser',
+    run: async (page) => {
+      await inject(page);
+      await plateBtn(page, 0).click();
+      const swallowed = await page.evaluate(() =>
+        ['altKey', 'metaKey', 'ctrlKey'].flatMap((mod) => ['ArrowLeft', 'ArrowRight'].map((key) => {
+          const e = new KeyboardEvent('keydown', { key, [mod]: true, bubbles: true, cancelable: true });
+          document.body.dispatchEvent(e);
+          return e.defaultPrevented;
+        })));
+      assert.deepStrictEqual(swallowed, Array(6).fill(false));
+      assert.strictEqual(await caption(page), 'Caption 1');
     },
   },
   {
@@ -136,7 +153,15 @@ module.exports = [
         const boxes = await page.$$eval('#gallery .frame', (els) =>
           els.map((el) => el.getBoundingClientRect().toJSON()));
         assert(boxes.every((b) => b.left >= 16 && b.right <= 374), 'frame inside the gutter');
-        assert(boxes.every((b, i) => !i || b.top > boxes[i - 1].bottom), 'not a single column');
+        if (list.length) {
+          assert(boxes.every((b, i) => !i || b.top > boxes[i - 1].bottom), 'photos not in a single column');
+        } else {
+          for (const [a, b] of [[0, 1], [2, 3]]) {
+            assert(boxes[a].top === boxes[b].top && boxes[b].left > boxes[a].right,
+              'placeholders not hung 2-up');
+          }
+          assert(boxes[2].top > Math.max(boxes[0].bottom, boxes[1].bottom), 'second pair overlaps the first');
+        }
       }
     },
   },

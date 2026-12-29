@@ -121,14 +121,23 @@ module.exports = [
     name: 'reveal covers rendered gallery items and anything in view',
     run: async (page) => {
       assert.strictEqual(await page.locator('#gallery .hang > .reveal').count(), 6);
-      await page.evaluate(() => renderGallery(
-        [{ src: 'assets/bg.webp' }], document.querySelector('#gallery .hang')));
-      // only a sliver (under 15%) of the item is on screen when the page loads there
-      await page.locator('#gallery .hang > .reveal').evaluate((el) =>
-        window.scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight + 20));
-      await page.waitForTimeout(300);
-      await page.locator('#gallery .hang > .reveal').evaluate((el) => el.scrollIntoView());
+      // put the hang's top 60px above the viewport bottom, then render a fresh
+      // item there: its first observer report is of a sliver under 15%
+      await page.$eval('#gallery .hang', (el) => window.scrollTo({
+        top: el.getBoundingClientRect().top + scrollY - innerHeight + 60,
+        behavior: 'instant',
+      }));
+      const start = await page.evaluate(() => {
+        renderGallery([{ src: 'assets/bg.webp' }], document.querySelector('#gallery .hang'));
+        const box = document.querySelector('#gallery .hang > .reveal').getBoundingClientRect();
+        return { visible: innerHeight - box.top, height: box.height, y: scrollY };
+      });
+      assert(start.visible > 0 && start.visible < 0.15 * start.height,
+        `not a sliver: ${start.visible}px of ${start.height}px`);
       await page.waitForTimeout(1200);
+      assert.strictEqual(await page.evaluate(() => scrollY), start.y, 'page scrolled');
+      const item = page.locator('#gallery .hang > .reveal');
+      assert(await item.evaluate((el) => el.classList.contains('is-in')), 'sliver not revealed');
       assert.deepStrictEqual(await opacities(page, '#gallery .hang > .reveal'), ['1']);
     },
   },

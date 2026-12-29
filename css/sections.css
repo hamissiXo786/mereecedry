@@ -90,3 +90,39 @@ section :focus-visible { outline-color: var(--ink); }
 .wall-label { margin-top: 1.25rem; color: var(--muted); }
 .wall-label .title { color: var(--ink); }
 .wall-label .plate { margin-bottom: 0.5rem; }
+
+/* ---------- jobs: the exhibition checklist ---------- */
+.room--index { gap: clamp(3rem, 8vh, 5rem); }
+.room--index .room-label { margin: 0; font-weight: 500; }
+.credit-group h3 {
+  margin: 0 0 1rem;
+  font-family: var(--font-hn);
+  font-weight: 500;
+  font-size: 0.875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.credit-group ul { border-top: 1px solid var(--ink); }
+.credit {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  transition: background-color 250ms ease;
+}
+.credit:hover { background: rgba(20, 20, 20, 0.05); }
+.credit .place,
+.credit .year,
+.credit--slot { color: var(--muted); }
+@media (min-width: 900px) {
+  .credit {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) 9rem;
+    align-items: start;
+    gap: 2rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .credit { transition: none; }
+}

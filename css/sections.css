@@ -265,10 +265,11 @@ section {
 }
 
 /* ---------- message: the booking line, the finale ---------- */
-.room--message { gap: clamp(3rem, 8vh, 5rem); padding-bottom: 2.5rem; }
+/* tight enough that the title and handle land together on one laptop screen */
+.room--message { gap: clamp(2.5rem, 5vh, 4rem); padding-top: clamp(4rem, 8vh, 9rem); padding-bottom: 2.5rem; }
 .room--message::after { content: none; } /* last room: nothing follows, so no dividing rule */
 .room--message > * { min-width: 0; }
-.book-title { font-size: clamp(min(4.5rem, 20vw), 15.5vw, 13rem); }
+.book-title { font-size: clamp(min(4.5rem, 20vw), min(15.5vw, 20vh), 13rem); }
 .book-title b { color: var(--accent); font-weight: inherit; }
 .book-sub {
   margin-top: 1.5rem;
@@ -276,6 +277,7 @@ section {
   line-height: 1.4;
   text-wrap: balance;
 }
+.handle-label { display: block; color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
 /* one unbroken word, so it scales with the screen */
 .handle { display: inline-block; max-width: 100%; overflow-wrap: anywhere; font-size: min(12.6vw, 10.5rem); line-height: 1.1; }
 .handle, .handle:visited { color: var(--accent); }

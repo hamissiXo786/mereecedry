@@ -213,4 +213,27 @@ module.exports = [
       assert.deepStrictEqual([...new Set(await opacities(linked, '#message .reveal'))], ['1']);
     },
   },
+  {
+    name: 'handle is labelled Instagram',
+    run: async (page) => {
+      const label = page.locator('#message .handle-line .handle-label');
+      assert.strictEqual((await label.textContent()).trim(), 'Instagram');
+      assert(await label.isVisible(), 'label hidden');
+      assert.strictEqual(await page.locator('#message a.handle .handle-label').count(), 0);
+      assert.strictEqual(await page.locator('#message a.handle').getAttribute('aria-label'),
+        '@me_reecedry on Instagram');
+    },
+  },
+  {
+    name: 'finale fits a laptop screen down to the handle',
+    context: { reducedMotion: 'reduce' },
+    run: async (page) => {
+      await page.evaluate(() => document.fonts.ready);
+      const bottom = await page.evaluate(() => {
+        document.querySelector('#message').scrollIntoView({ behavior: 'instant' });
+        return document.querySelector('#message a.handle').getBoundingClientRect().bottom;
+      });
+      assert(bottom <= 900, `handle ends at ${bottom}`);
+    },
+  },
 ];

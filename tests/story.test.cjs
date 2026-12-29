@@ -59,4 +59,16 @@ module.exports = [
       assert.strictEqual(lines[0], lines[1], `Radio and Host. split: ${lines}`);
     },
   },
+  {
+    name: 'story kept words fit a 320px phone',
+    viewport: { width: 320, height: 640 },
+    run: async (page) => {
+      await page.evaluate(() => document.fonts.ready);
+      const [right, edge] = await page.$eval('#story .keep', (el) => [
+        el.getBoundingClientRect().right,
+        el.closest('.room-text').getBoundingClientRect().right,
+      ]);
+      assert(right <= edge + 0.5, `.keep reaches ${right}, column ends ${edge}`);
+    },
+  },
 ];

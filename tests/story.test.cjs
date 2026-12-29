@@ -18,6 +18,14 @@ module.exports = [
     },
   },
   {
+    name: 'story label invents no year',
+    run: async (page) => {
+      const label = await page.textContent('#story .wall-label');
+      assert(label.includes('Date to confirm'), `label lacks "Date to confirm": ${label}`);
+      assert(!/\b(19|20)\d\d\b/.test(label), `year in label: ${label}`);
+    },
+  },
+  {
     name: 'story stacks on phone',
     viewport: phone,
     run: async (page) => {

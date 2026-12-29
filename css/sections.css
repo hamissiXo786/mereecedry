@@ -91,13 +91,6 @@ section {
 }
 .wall-text { max-width: 56ch; line-height: 1.65; }
 .wall-text + .wall-text { margin-top: 1em; }
-.room-note {
-  margin-top: 2rem;
-  color: var(--muted);
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.25rem;
-}
 
 /* the story portrait, its frame and label */
 .exhibit { margin: 0; width: 100%; max-width: 26rem; justify-self: center; }
@@ -130,7 +123,7 @@ section {
 /* the cards' own containing block, so each can stick past its grid row */
 .job-stack { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
 .job-card {
-  --slot: #3b2114; /* unfilled fields: softer than the text, still 4.5:1 on the field */
+  --slot: #3b2114; /* unknown fields: softer than the text, still 4.5:1 on the field */
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.75rem;
@@ -163,8 +156,6 @@ section {
 .credit span { align-self: start; overflow-wrap: anywhere; }
 .credit .work { font-weight: 500; }
 /* not yet supplied: quiet words, so the card still reads as finished */
-.credit--slot span,
-.credit--slot .work,
 .credit .pending {
   color: var(--slot);
   font-family: var(--font-serif);

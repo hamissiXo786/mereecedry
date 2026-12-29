@@ -52,27 +52,40 @@ module.exports = [
     },
   },
   {
-    name: 'jobs slots',
+    name: 'jobs television and mc credits',
     run: async (page) => {
-      for (const i of [1, 2]) {
-        const slot = cards(page).nth(i).locator('.credit--slot');
-        assert.strictEqual(await slot.count(), 1);
-        const expected = { role: 'Role to add', work: 'Credit to add', place: 'Place to add', year: 'Year to add' };
+      const credits = [
+        { role: 'Presenter & interviewer', work: 'On-camera interviews and event coverage', place: 'South Africa', year: '—' },
+        { role: 'MC & host', work: 'Brand activations, launches and corporate events', place: 'Durban', year: '—' },
+      ];
+      for (const [i, expected] of credits.entries()) {
+        const row = cards(page).nth(i + 1).locator('.credit');
+        assert.strictEqual(await row.count(), 1);
         for (const [cls, value] of Object.entries(expected)) {
-          assert.strictEqual(await text(slot, '.' + cls), value, cls);
+          assert.strictEqual(await text(row, '.' + cls), value, cls);
         }
       }
     },
   },
   {
-    name: 'jobs slots are quiet text of one weight',
+    name: 'story bio',
     run: async (page) => {
-      const spans = await page.$$eval('#jobs .credit--slot span, #jobs .credit .pending', (els) => els.map((el) => {
+      const last = page.locator('#story .wall-text').last();
+      assert.strictEqual((await last.textContent()).trim(),
+        'From the studio desk to the event floor, she is at home behind a microphone — hosting, interviewing and keeping a room moving.');
+      assert(await last.evaluate((el) => el.classList.contains('reveal')));
+      assert(!(await page.textContent('#story')).includes('Her own words to come.'));
+    },
+  },
+  {
+    name: 'jobs unknown years are quiet text of one weight',
+    run: async (page) => {
+      const spans = await page.$$eval('#jobs .credit .pending', (els) => els.map((el) => {
         const s = getComputedStyle(el);
         return [s.borderTopStyle, s.borderBottomStyle, s.paddingTop, s.paddingLeft, s.fontStyle,
           s.fontWeight, s.fontFamily.split(',')[0]].join(' ');
       }));
-      assert.strictEqual(spans.length, 9);
+      assert.strictEqual(spans.length, 3);
       assert.deepStrictEqual([...new Set(spans)], ['none none 0px 0px italic 400 "Instrument Serif"']);
     },
   },
@@ -134,7 +147,7 @@ module.exports = [
           const gap = parseFloat(getComputedStyle(stack).rowGap);
           let y = stack.getBoundingClientRect().top + scrollY;
           [...stack.children].slice(0, n).forEach((c) => {
-            y += c.offsetHeight + parseFloat(getComputedStyle(c).marginBottom) + gap;
+            y += c.getBoundingClientRect().height + parseFloat(getComputedStyle(c).marginBottom) + gap;
           });
           scrollTo({ top: y - parseFloat(getComputedStyle(stack.children[n]).top) + 1, behavior: 'instant' });
         }, i);

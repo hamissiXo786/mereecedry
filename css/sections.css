@@ -7,7 +7,6 @@
 }
 
 section {
-  min-height: 100vh; /* placeholder height until the section has content */
   background: var(--wall);
   color: var(--ink);
 }
@@ -23,7 +22,6 @@ section :focus-visible { outline-color: var(--ink); }
 .room {
   --gutter: clamp(1.5rem, 7vw, 7rem);
   position: relative;
-  min-height: 0;
   padding: clamp(5rem, 12vh, 9rem) var(--gutter);
   display: grid;
   align-content: start;
@@ -176,6 +174,69 @@ section :focus-visible { outline-color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .plate-btn img { transition: none; }
   .plate-btn:hover img { transform: none; }
+}
+
+/* ---------- message: the booking line ---------- */
+.room--message { gap: clamp(3rem, 8vh, 5rem); padding-bottom: 2.5rem; }
+.room--message::after { content: none; } /* last room: the closing line carries the rule */
+.room--message .room-label { font-weight: 500; }
+.book-line {
+  max-width: 18ch;
+  margin: 0;
+  font-family: var(--font-hn);
+  font-weight: 500;
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.contact { margin: 0; border-top: 1px solid var(--ink); }
+.contact-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--ink);
+  line-height: 1.5;
+}
+.contact dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.contact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: 1.125rem; }
+.contact a { color: var(--ink); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.contact .to-add { color: var(--muted); }
+.contact .email { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.5rem; }
+.copy {
+  padding: 0.25rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-hn);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.closing { color: var(--muted); font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; }
+@media (min-width: 900px) {
+  .contact-row { grid-template-columns: 16rem minmax(0, 1fr); gap: 2rem; }
+}
+
+/* ---------- reveal: only once the script has opted the page in ---------- */
+.js-reveal .reveal {
+  opacity: .001;
+  transform: translateY(24px);
+  transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out), background-color 250ms ease;
+}
+.js-reveal .reveal.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal .reveal { opacity: 1; transform: none; transition: none; }
 }
 
 /* ---------- lightbox ---------- */

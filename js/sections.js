@@ -8,6 +8,73 @@
   }, { threshold: 0, rootMargin: '-1px 0px 0px 0px' }).observe(document.getElementById('hero'));
 })();
 
+// Fade and rise on first view. Without this script, or under reduced motion,
+// nothing is ever hidden.
+(function () {
+  if (!window.IntersectionObserver ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var seen = new WeakSet();
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      // the first report shows anything already on screen, however little
+      var first = !seen.has(entry.target);
+      seen.add(entry.target);
+      if (entry.intersectionRatio >= 0.15 || (first && entry.isIntersecting)) {
+        entry.target.classList.add('is-in');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: [0, 0.15] });
+
+  window.observeReveal = function (node) { observer.observe(node); };
+  document.querySelectorAll('.reveal').forEach(window.observeReveal);
+  document.documentElement.classList.add('js-reveal');
+})();
+
+// Email row of the Message room.
+(function () {
+  var timer = 0;
+
+  function selectText(node) {
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
+  function renderContact() {
+    var cell = document.querySelector('#message .email');
+    var email = window.MD_CONTENT.email;
+    var address = document.createElement('span');
+    address.className = email ? 'address' : 'to-add';
+    address.textContent = email || 'Email to add';
+    clearTimeout(timer);
+    cell.textContent = '';
+    cell.appendChild(address);
+    if (!email) return;
+
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy';
+    button.textContent = 'Copy';
+    button.addEventListener('click', function () {
+      var fallback = function () { selectText(address); };
+      if (!navigator.clipboard) return fallback();
+      navigator.clipboard.writeText(email).then(function () {
+        button.textContent = 'Copied';
+        clearTimeout(timer);
+        timer = setTimeout(function () { button.textContent = 'Copy'; }, 2000);
+      }, fallback);
+    });
+    cell.appendChild(button);
+  }
+
+  window.renderContact = renderContact;
+  renderContact();
+})();
+
 // Gallery hang and full-screen viewer.
 (function () {
   var box = document.getElementById('lightbox');
@@ -53,6 +120,12 @@
     return label;
   }
 
+  function hangWork(root, node) {
+    node.classList.add('reveal');
+    root.appendChild(node);
+    if (window.observeReveal) window.observeReveal(node);
+  }
+
   function renderGallery(list, root) {
     photos = list || [];
     hang = root;
@@ -65,7 +138,7 @@
         frame.appendChild(el('div', 'placeholder', 'Photo to come'));
         work.appendChild(frame);
         work.appendChild(spanLabel({}, n));
-        root.appendChild(work);
+        hangWork(root, work);
       }
       return;
     }
@@ -85,7 +158,7 @@
       button.appendChild(frame);
       button.appendChild(spanLabel(photo, i));
       button.addEventListener('click', function () { openLightbox(i); });
-      root.appendChild(button);
+      hangWork(root, button);
     });
   }
 
